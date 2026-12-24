@@ -30,7 +30,7 @@ export const searchInput = z
       .describe("Extra allergens to avoid for this search only"),
     sort: z.enum(["rating", "price", "eta"]).default("rating"),
     limit: z.int().min(1).max(20).default(5).describe("Restaurants to return"),
-    offset: z.int().min(0).default(0),
+    offset: z.int().min(0).max(1_000_000).default(0),
   })
   .refine((v) => (v.min_spice ?? 0) <= (v.max_spice ?? 5), "min_spice is above max_spice.");
 
@@ -281,7 +281,13 @@ function closestToQuery(
 }
 
 /** Dataset ids are upper case, so "r001" still works. */
-export const idField = z.string().trim().toUpperCase().max(20);
+export const idField = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .max(20)
+  // PostgreSQL can't store this character, so a lookup would crash instead of finding nothing.
+  .refine((id) => !id.includes("\0"), "Not a valid id.");
 
 export const menuInput = z.strictObject({
   restaurant_id: idField.describe("For example R001"),

@@ -1,18 +1,12 @@
 import { NextResponse } from "next/server";
-import { authenticate } from "@/auth/tokens";
-import { getDb } from "@/db/client";
 import { getProfile, profileUpdateInput, updateProfile } from "@/domain/accounts";
-import { readJson, readToken, route } from "@/http/handler";
+import { readJson, userRoute } from "@/http/handler";
 
-export const GET = route(async (request) => {
-  const db = getDb();
-  const userId = await authenticate(db, readToken(request));
-  return NextResponse.json(await getProfile(db, userId));
-});
+export const GET = userRoute(async ({ db, userId }) =>
+  NextResponse.json(await getProfile(db, userId)),
+);
 
-export const PATCH = route(async (request) => {
-  const db = getDb();
-  const userId = await authenticate(db, readToken(request));
+export const PATCH = userRoute(async ({ request, db, userId }) => {
   const input = await readJson(request, profileUpdateInput);
   return NextResponse.json(await updateProfile(db, userId, input));
 });

@@ -2,7 +2,7 @@
 
 Order food by chat, from our own web app or any MCP-capable assistant. The AI model suggests; code decides what is allowed.
 
-> Status: in development. The project setup, database, core safety rules, accounts, search, cart and order logic are in place so far.
+> Status: in development. The project setup, database, core safety rules, accounts and the Commerce API (search, menus, cart, orders) are in place so far.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): design and trade-offs
 - [PROJECT_RULES.md](PROJECT_RULES.md): requirements and safety rules
@@ -36,6 +36,26 @@ curl -X POST http://localhost:3000/api/eval/token \
 ```
 
 Send it as `Authorization: Bearer <token>`. `allergens` and `budget` are optional, and the limit is 60 tokens a minute per IP address.
+
+## Commerce API
+
+Every call needs a token, or the session cookie set by logging in. The user always comes from the token.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /api/restaurants` | Search safe dishes in your city. Filters: `query`, `cuisine`, `diet`, `max_price`, `min_rating`, `max_eta_minutes`, `min_spice`, `max_spice`, `exclude_allergens`, `sort` (`rating`, `price`, `eta`), `limit`, `offset` |
+| `GET /api/restaurants/{id}/menu` | Full menu, with a verdict on each dish for you |
+| `GET /api/cart` | Items, total, delivery time and warnings |
+| `POST /api/cart/items` | `{"dish_id", "quantity", "mode", "replace_cart"}`. Mode `set` changes the quantity, and `set` 0 removes the dish |
+| `POST /api/orders/preview` | Checks every rule and returns a `confirmation_id`, valid for 10 minutes |
+| `POST /api/orders` | `{"confirmation_id"}`. Returns 201 with the order, or 200 with a question and a new id if a second confirmation is needed |
+| `GET /api/orders` | Your orders, newest first (`limit`, `offset`) |
+| `GET /api/orders/{id}` | Status, timeline and remaining time |
+| `POST /api/orders/{id}/cancel` | Works until preparation starts |
+
+Accounts use `POST /api/auth/signup`, `/api/auth/login` and `/api/auth/logout`, and `GET` or `PATCH /api/profile`.
+
+Errors look like `{"error": {"code", "message", "next_step"}}`.
 
 ## Checks
 

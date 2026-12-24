@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { hashToken } from "../auth/tokens";
 import type { Db, DbOrTx } from "../db/client";
@@ -25,6 +25,11 @@ export const placeOrderInput = z.strictObject({
 
 export const orderInput = z.strictObject({
   order_id: z.string().trim().max(100).optional().describe("Leave out for the latest order"),
+});
+
+export const listOrdersInput = z.strictObject({
+  limit: z.int().min(1).max(50).default(10),
+  offset: z.int().min(0).max(1_000_000).default(0),
 });
 
 /** Locks the cart and profile, so neither can change until the transaction ends. */
@@ -204,38 +209,70 @@ async function findOrder(db: DbOrTx, userId: string, orderId: string | undefined
   return order;
 }
 
-async function readOrder(db: DbOrTx, userId: string, orderId: string | undefined) {
-  const order = await findOrder(db, userId, orderId);
-  const [restaurant] = await db
+async function describeOrders(db: DbOrTx, found: (typeof orders.$inferSelect)[]) {
+  if (found.length === 0) return [];
+  const names = await db
     .select({ id: restaurants.id, name: restaurants.name })
     .from(restaurants)
-    .where(eq(restaurants.id, order.restaurantId));
+    .where(
+      inArray(
+        restaurants.id,
+        found.map((order) => order.restaurantId),
+      ),
+    );
   const items = await db
     .select()
     .from(orderItems)
-    .where(eq(orderItems.orderId, order.id))
+    .where(
+      inArray(
+        orderItems.orderId,
+        found.map((order) => order.id),
+      ),
+    )
     .orderBy(asc(orderItems.dishId));
 
-  const { status, timeline, remainingMinutes } = orderProgress(order);
-  return {
-    order_id: order.id,
-    status,
-    restaurant,
-    items: items.map((item) => ({
-      dish_id: item.dishId,
-      name: item.name,
-      unit_price: item.unitPrice,
-      quantity: item.quantity,
-      line_total: item.unitPrice * item.quantity,
-    })),
-    total: order.total,
-    address: order.address,
-    placed_at: order.placedAt.toISOString(),
-    eta_minutes: order.etaMinutes,
-    remaining_minutes: remainingMinutes,
-    can_cancel: canCancel(status),
-    timeline: timeline.map((step) => ({ ...step, at: step.at.toISOString() })),
-  };
+  return found.map((order) => {
+    const { status, timeline, remainingMinutes } = orderProgress(order);
+    return {
+      order_id: order.id,
+      status,
+      restaurant: names.find(({ id }) => id === order.restaurantId)!,
+      items: items
+        .filter((item) => item.orderId === order.id)
+        .map((item) => ({
+          dish_id: item.dishId,
+          name: item.name,
+          unit_price: item.unitPrice,
+          quantity: item.quantity,
+          line_total: item.unitPrice * item.quantity,
+        })),
+      total: order.total,
+      address: order.address,
+      placed_at: order.placedAt.toISOString(),
+      eta_minutes: order.etaMinutes,
+      remaining_minutes: remainingMinutes,
+      can_cancel: canCancel(status),
+      timeline: timeline.map((step) => ({ ...step, at: step.at.toISOString() })),
+    };
+  });
+}
+
+async function readOrder(db: DbOrTx, userId: string, orderId: string | undefined) {
+  const [order] = await describeOrders(db, [await findOrder(db, userId, orderId)]);
+  return order;
+}
+
+/** The user's own orders, newest first. */
+export async function listOrders(db: Db, userId: string, input: z.output<typeof listOrdersInput>) {
+  const mine = eq(orders.userId, userId);
+  const page = await db
+    .select()
+    .from(orders)
+    .where(mine)
+    .orderBy(desc(orders.placedAt), desc(orders.id))
+    .limit(input.limit)
+    .offset(input.offset);
+  return { total_orders: await db.$count(orders, mine), orders: await describeOrders(db, page) };
 }
 
 export async function trackOrder(db: Db, userId: string, input: z.output<typeof orderInput>) {

@@ -1,6 +1,8 @@
+import { unstable_rethrow } from "next/navigation";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { SESSION_DAYS } from "../auth/tokens";
+import { authenticate, SESSION_DAYS } from "../auth/tokens";
+import { type Db, getDb } from "../db/client";
 import { DomainError, type ErrorCode } from "../domain/errors";
 
 const STATUS: Record<ErrorCode, number> = {
@@ -25,11 +27,13 @@ const STATUS: Record<ErrorCode, number> = {
 const SESSION_COOKIE = "twiggy_session";
 
 /** Turns errors into structured JSON. Unexpected ones are logged and never shown. */
-export function route(handle: (request: NextRequest) => Promise<Response>) {
-  return async (request: NextRequest): Promise<Response> => {
+export function route<C>(handle: (request: NextRequest, context: C) => Promise<Response>) {
+  return async (request: NextRequest, context: C): Promise<Response> => {
     try {
-      return await handle(request);
+      return await handle(request, context);
     } catch (error) {
+      // Next.js stops handlers with its own errors during a build. Those are not failures.
+      unstable_rethrow(error);
       if (error instanceof DomainError) {
         const { code, message, nextStep, orderId } = error;
         return NextResponse.json(
@@ -53,21 +57,60 @@ export function route(handle: (request: NextRequest) => Promise<Response>) {
   };
 }
 
+type UserRequest<P> = { request: NextRequest; params: P; db: Db; userId: string };
+
+/** A route for logged-in users. The user comes only from the token, never from the input. */
+export function userRoute<P = object>(handle: (input: UserRequest<P>) => Promise<Response>) {
+  return route(async (request, { params }: { params: Promise<P> }) => {
+    const db = getDb();
+    const userId = await authenticate(db, readToken(request));
+    return handle({ request, params: await params, db, userId });
+  });
+}
+
 export async function readJson<T extends z.ZodType>(
   request: NextRequest,
   schema: T,
 ): Promise<z.output<T>> {
   const body: unknown = await request.json().catch(() => undefined);
-  const result = schema.safeParse(body);
+  if (body === undefined) {
+    throw new DomainError(
+      "INVALID_INPUT",
+      "The request body must be valid JSON.",
+      "Correct the input and try again.",
+    );
+  }
+  return parseInput(schema, body);
+}
+
+/**
+ * Reads the query string. It holds only text, so the caller names the fields that are numbers
+ * or lists. Lists can be repeated or separated by commas, and empty values count as not given.
+ */
+export function readQuery<T extends z.ZodType>(
+  request: NextRequest,
+  schema: T,
+  { numbers = [], lists = [] }: { numbers?: string[]; lists?: string[] },
+): z.output<T> {
+  const search = request.nextUrl.searchParams;
+  const values: Record<string, unknown> = {};
+  for (const name of new Set(search.keys())) {
+    const given = search.getAll(name).filter((value) => value.trim() !== "");
+    if (given.length === 0) continue;
+    if (lists.includes(name)) values[name] = given.flatMap((value) => value.split(","));
+    else if (given.length > 1) values[name] = given;
+    else values[name] = numbers.includes(name) ? Number(given[0]) : given[0];
+  }
+  return parseInput(schema, values);
+}
+
+export function parseInput<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
+  const result = schema.safeParse(input);
   if (result.success) return result.data;
   const problems = result.error.issues.map((issue) =>
     issue.path.length > 0 ? `${issue.path.join(".")}: ${issue.message}` : issue.message,
   );
-  throw new DomainError(
-    "INVALID_INPUT",
-    body === undefined ? "The request body must be valid JSON." : problems.join(" "),
-    "Correct the input and try again.",
-  );
+  throw new DomainError("INVALID_INPUT", problems.join(" "), "Correct the input and try again.");
 }
 
 /** A bearer token if one was sent, otherwise the browser's session cookie. */

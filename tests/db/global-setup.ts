@@ -18,6 +18,9 @@ export default async function setup() {
   try {
     await admin.query(`drop database if exists ${name} with (force)`);
     await admin.query(`create database ${name}`);
+    // Don't wait for the disk on every commit: a slow disk made tests time out at random.
+    // Locks and transactions work the same. Only a database crash could lose test rows.
+    await admin.query(`alter database ${name} set synchronous_commit = off`);
   } finally {
     await admin.end();
   }
