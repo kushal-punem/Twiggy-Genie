@@ -2,7 +2,7 @@ import { hash, verify } from "@node-rs/argon2";
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { EVAL_TOKEN_DAYS, issueToken, SESSION_DAYS } from "../auth/tokens";
-import type { Db } from "../db/client";
+import type { Db, DbOrTx } from "../db/client";
 import { profiles, users } from "../db/schema";
 import { normalizeAllergens } from "./allergens";
 import { CITIES } from "./constants";
@@ -14,7 +14,7 @@ import { parseCity, parseDiet } from "./profile";
 /** Further than this from the centre is not that city, so delivery times would be nonsense. */
 const MAX_KM_FROM_CENTRE = 40;
 
-const dietField = z.string().transform((text, ctx) => {
+export const dietField = z.string().transform((text, ctx) => {
   const diet = parseDiet(text);
   if (diet) return diet;
   ctx.addIssue("Diet must be veg, jain, eggetarian or nonveg.");
@@ -28,7 +28,7 @@ const cityField = z.string().transform((text, ctx) => {
   return z.NEVER;
 });
 
-const allergensField = z.array(z.string().max(100)).max(50).transform(normalizeAllergens);
+export const allergensField = z.array(z.string().max(100)).max(50).transform(normalizeAllergens);
 const budgetField = z.int().positive().max(1_000_000).nullable();
 const addressField = z
   .string()
@@ -153,6 +153,13 @@ export async function createEvalUser(db: Db, input: z.infer<typeof evalTokenInpu
     });
     return issueToken(tx, user.id, "api", EVAL_TOKEN_DAYS);
   });
+}
+
+/** The profile as the domain rules need it. API responses use getProfile. */
+export async function loadProfile(db: DbOrTx, userId: string) {
+  const [row] = await db.select().from(profiles).where(eq(profiles.userId, userId));
+  if (!row) throw new DomainError("NOT_FOUND", "Profile not found.", "Sign up first.");
+  return row;
 }
 
 export async function getProfile(db: Db, userId: string) {
