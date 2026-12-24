@@ -106,6 +106,15 @@ npm test
 npm run build
 ```
 
+To run the safety checklist against the deployed site, which takes under a minute and needs no local database:
+
+```bash
+npm run test:live                                      # the live link above
+LIVE_URL=http://localhost:3000 npm run test:live       # or any other address
+```
+
+It creates 52 test users. The site allows 60 a minute, so wait a minute between runs.
+
 Tests need the Docker database running. They use their own `twiggy_test` database, rebuilt on every run, and never touch your development data.
 
 CI runs all of these on every push, plus a secret scan of the full git history.

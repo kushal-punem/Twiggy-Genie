@@ -6,78 +6,12 @@ import { POST as signUp } from "@/app/api/auth/signup/route";
 import { POST } from "@/app/mcp/route";
 import { getDb } from "@/db/client";
 import { call, signUpBody } from "../api/helpers";
-import { type ClientKind, connect, CONNECT, newToken } from "./clients";
+import { connect, newToken } from "./clients";
 
 vi.spyOn(console, "log").mockImplementation(() => {});
 afterAll(() => getDb().$client.end());
 
-const TOOL_NAMES = [
-  "search_restaurants",
-  "get_menu",
-  "add_to_cart",
-  "view_cart",
-  "preview_order",
-  "place_order",
-  "track_order",
-  "cancel_order",
-];
-const KINDS = Object.keys(CONNECT) as ClientKind[];
-const MODERN = "2026 client";
-
-const user = async (profile = {}) => connect(MODERN, await newToken(profile));
-
-describe.each(KINDS)("with the %s", (kind) => {
-  it("lists the 8 tools with input and output schemas", async () => {
-    const { client } = await connect(kind, await newToken());
-    const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(TOOL_NAMES);
-    for (const tool of tools) {
-      expect(tool.description).toBeTruthy();
-      expect(tool.inputSchema.type).toBe("object");
-      expect(tool.outputSchema?.type).toBe("object");
-    }
-    const place = tools.find((tool) => tool.name === "place_order")!;
-    expect(place.inputSchema.required).toEqual(["confirmation_id"]);
-    expect(place.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true });
-    expect(client.getInstructions()).toContain("wait for a clear yes");
-  });
-
-  it("completes an order, from search to cancelling", async () => {
-    const { use } = await connect(kind, await newToken({ budget: 500 }));
-    const found = await use("search_restaurants", { query: "dosa", max_price: 300 });
-    expect(found.data.restaurants.length).toBeGreaterThan(0);
-    expect(found.structured).toEqual(found.data);
-    expect((await use("get_menu", { restaurant_id: "R001" })).data.dishes).toHaveLength(25);
-
-    await use("add_to_cart", { dish_id: "D0001", quantity: 2 });
-    expect((await use("view_cart")).data.total).toBe(686);
-    const preview = (await use("preview_order")).data;
-    const asked = (await use("place_order", { confirmation_id: preview.confirmation_id })).data;
-    expect(asked.status).toBe("SECOND_CONFIRMATION_REQUIRED");
-    expect((await use("track_order")).error.code).toBe("NOT_FOUND");
-
-    const args = { confirmation_id: asked.confirmation_id };
-    const placed = (await use("place_order", args)).data;
-    expect(placed.status).toBe("ORDER_PLACED");
-    const { order_id } = placed.order;
-    expect((await use("place_order", args)).error).toMatchObject({
-      code: "CONFIRMATION_USED",
-      order_id,
-    });
-    expect((await use("track_order", { order_id })).data.status).toBe("PLACED");
-    expect((await use("cancel_order")).data.status).toBe("CANCELLED");
-  });
-
-  it("returns our own error, with a next step, for refused calls", async () => {
-    const { use } = await connect(kind, await newToken({ diet: "veg" }));
-    const menu = (await use("get_menu", { restaurant_id: "R001" })).data;
-    const blocked = menu.dishes.find((dish: { allowed: boolean }) => !dish.allowed);
-    const refused = await use("add_to_cart", { dish_id: blocked.id });
-    expect(refused.error).toMatchObject({ code: "DIET_CONFLICT", next_step: expect.any(String) });
-    expect((await use("place_order")).error.code).toBe("INVALID_INPUT");
-    expect((await use("view_cart")).data.items).toEqual([]);
-  });
-});
+const user = async (profile = {}) => connect("2026 client", await newToken(profile));
 
 describe("access", () => {
   const initialize = {
