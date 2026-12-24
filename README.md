@@ -2,7 +2,7 @@
 
 Order food by chat, from our own web app or any MCP-capable assistant. The AI model suggests; code decides what is allowed.
 
-> Status: in development. The project setup, database, core safety rules, accounts, the Commerce API and the MCP server are in place so far.
+> Status: in development. The project setup, database, core safety rules, accounts, the Commerce API, the MCP server and the Genie agent are in place so far. The chat page comes next.
 >
 > Live: https://twiggy-genie-seven-omega.vercel.app
 
@@ -95,6 +95,20 @@ Every call needs a token, or the session cookie set by logging in. The user alwa
 Accounts use `POST /api/auth/signup`, `/api/auth/login` and `/api/auth/logout`, and `GET` or `PATCH /api/profile`.
 
 Errors look like `{"error": {"code", "message", "next_step"}}`.
+
+## Genie, the chat agent
+
+Genie is a client of the same MCP tools. It needs `GEMINI_API_KEY`, `GROQ_API_KEY` or both in `.env.local`; everything else works without them.
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/chat` | `{"message"}`. Streams the reply and its tool calls as server-sent events |
+| `GET /api/chat` | The conversation so far |
+| `DELETE /api/chat` | Starts a new conversation. The cart is kept |
+
+- **Only a person can say yes.** Code, not the model, checks that the user's latest message is a clear yes to a preview they were just shown. The model never sees the confirmation id.
+- **Fallback.** If one model is over its free limit or down, the next one takes over, even halfway through a reply. `GENIE_MODELS` sets the order.
+- **Privacy.** The address and email are never sent to a model.
 
 ## Checks
 
