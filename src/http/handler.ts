@@ -13,7 +13,13 @@ const STATUS: Record<ErrorCode, number> = {
   ALLERGEN_CONFLICT: 422,
   ALLERGEN_UNVERIFIABLE: 422,
   RESTAURANT_CLOSED: 409,
+  OUT_OF_DELIVERY_AREA: 409,
   CART_RESTAURANT_CONFLICT: 409,
+  CART_CHANGED: 409,
+  CONFIRMATION_INVALID: 409,
+  CONFIRMATION_EXPIRED: 409,
+  CONFIRMATION_USED: 409,
+  NOT_CANCELLABLE: 409,
 };
 
 const SESSION_COOKIE = "twiggy_session";
@@ -25,9 +31,9 @@ export function route(handle: (request: NextRequest) => Promise<Response>) {
       return await handle(request);
     } catch (error) {
       if (error instanceof DomainError) {
-        const { code, message, nextStep } = error;
+        const { code, message, nextStep, orderId } = error;
         return NextResponse.json(
-          { error: { code, message, next_step: nextStep } },
+          { error: { code, message, next_step: nextStep, order_id: orderId } },
           { status: STATUS[code] },
         );
       }

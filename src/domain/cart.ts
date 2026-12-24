@@ -28,11 +28,12 @@ export const addToCartInput = z
     message: "Quantity must be at least 1.",
   });
 
-export type CartWarning = {
-  code:
-    DishBlock["code"] | "RESTAURANT_CLOSED" | "OUT_OF_DELIVERY_AREA" | "HIGH_VALUE" | "OVER_BUDGET";
+export type CartBlock = {
+  code: DishBlock["code"] | "RESTAURANT_CLOSED" | "OUT_OF_DELIVERY_AREA";
   message: string;
 };
+
+export type CartWarning = CartBlock | { code: "HIGH_VALUE" | "OVER_BUDGET"; message: string };
 
 /** Everything about a cart, worked out fresh from current menu and profile data. */
 export async function readCart(db: DbOrTx, userId: string) {
@@ -88,8 +89,8 @@ export async function readCart(db: DbOrTx, userId: string) {
 export type Cart = Awaited<ReturnType<typeof readCart>>;
 
 /** Problems that stop this cart from being ordered. */
-export function cartBlocks(cart: Cart): CartWarning[] {
-  const blocks: CartWarning[] = cart.items.flatMap((item) => item.blocks);
+export function cartBlocks(cart: Cart): CartBlock[] {
+  const blocks: CartBlock[] = cart.items.flatMap((item) => item.blocks);
   const { restaurant, profile } = cart;
   if (restaurant && !restaurant.isOpen) {
     blocks.push({
@@ -106,10 +107,16 @@ export function cartBlocks(cart: Cart): CartWarning[] {
   return blocks;
 }
 
-function describeCart(cart: Cart) {
+/** One error for all the reasons. An allergy is the most serious, so it gives the code. */
+export function blockError(blocks: CartBlock[], nextStep: string) {
+  const main = blocks.find((b) => b.code === "ALLERGEN_CONFLICT") ?? blocks[0];
+  return new DomainError(main.code, blocks.map((b) => b.message).join(" "), nextStep);
+}
+
+export function describeCart(cart: Cart) {
   const { restaurant, profile, total } = cart;
   const limits = checkLimits(total, profile.budget);
-  const warnings = cartBlocks(cart);
+  const warnings: CartWarning[] = cartBlocks(cart);
   const question = limitQuestion(total, profile.budget);
   if (question) {
     const code = limits.highValue ? "HIGH_VALUE" : "OVER_BUDGET";
@@ -143,12 +150,17 @@ export async function viewCart(db: Db, userId: string) {
   return describeCart(await readCart(db, userId));
 }
 
+/** Makes simultaneous changes and orders by one user happen one after another. */
+export async function lockCart(tx: DbOrTx, userId: string) {
+  await tx.insert(carts).values({ userId }).onConflictDoNothing();
+  const [cart] = await tx.select().from(carts).where(eq(carts.userId, userId)).for("update");
+  return cart;
+}
+
 /** Adds, changes or removes one dish. Any failure leaves the cart exactly as it was. */
 export async function addToCart(db: Db, userId: string, input: z.output<typeof addToCartInput>) {
   return db.transaction(async (tx) => {
-    // Lock this user's cart, so simultaneous changes happen one after another.
-    await tx.insert(carts).values({ userId }).onConflictDoNothing();
-    const [cart] = await tx.select().from(carts).where(eq(carts.userId, userId)).for("update");
+    const cart = await lockCart(tx, userId);
 
     const thisDish = and(eq(cartItems.userId, userId), eq(cartItems.dishId, input.dish_id));
     if (input.quantity === 0) {
@@ -215,11 +227,8 @@ async function loadAllowedDish(tx: DbOrTx, userId: string, dishId: string) {
   }
   const blocks = checkDish(row.dish, await loadProfile(tx, userId));
   if (blocks.length > 0) {
-    // An allergy is the most serious reason, so it gives the error its code.
-    const main = blocks.find((b) => b.code === "ALLERGEN_CONFLICT") ?? blocks[0];
-    throw new DomainError(
-      main.code,
-      blocks.map((b) => b.message).join(" "),
+    throw blockError(
+      blocks,
       "This can't be overridden. Offer a safe alternative from search_restaurants.",
     );
   }
@@ -231,6 +240,11 @@ async function loadAllowedDish(tx: DbOrTx, userId: string, dishId: string) {
     );
   }
   return row;
+}
+
+export async function emptyCart(tx: DbOrTx, userId: string) {
+  await tx.delete(cartItems).where(eq(cartItems.userId, userId));
+  await touchCart(tx, userId, null);
 }
 
 /** Raising the version cancels every confirmation issued for the cart before this change. */
