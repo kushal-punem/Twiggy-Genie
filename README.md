@@ -2,7 +2,7 @@
 
 Order food by chat, from our own web app or any MCP-capable assistant. The AI model suggests; code decides what is allowed.
 
-> Status: in development. The project setup and database are in place so far.
+> Status: in development. The project setup, database and core safety rules are in place so far.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): design and trade-offs
 - [PROJECT_RULES.md](PROJECT_RULES.md): requirements and safety rules
