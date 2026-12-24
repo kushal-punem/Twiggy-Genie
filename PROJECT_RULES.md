@@ -134,7 +134,7 @@ All of these are enforced in the shared domain layer, so the REST API, MCP and G
 - Check at **`add_to_cart`, `preview_order` and `place_order`**, because a profile can change in between.
 - Tools can narrow the profile (for example "no dairy today") but never relax it.
 - Normalise allergen words: "milk" → `dairy`, "nuts" → `peanut` + `tree_nut`, "prawn" → `shellfish`.
-- An allergen the dataset doesn't track (such as sesame) is **saved, never dropped**. Dishes are then blocked with `ALLERGEN_UNVERIFIABLE`, because we cannot prove they are safe. For `fish`, block every seafood dish by name (Fish Fry, Prawn Curry, Crab Masala), and mark the rest as unverified.
+- An allergen the dataset doesn't track (such as sesame) is **saved, never dropped**. Dishes are then blocked with `ALLERGEN_UNVERIFIABLE`, because we cannot prove they are safe. For `fish`, block every seafood dish by name (Fish Fry, Prawn Curry, Crab Masala) with `ALLERGEN_CONFLICT`, and block the rest with `ALLERGEN_UNVERIFIABLE`: the dataset lists no allergen even for Fish Fry, so a blank list proves nothing. Tell the user as soon as such an allergy is saved that we can't take orders while it is on their profile.
 
 ### 5.2 Confirmation
 

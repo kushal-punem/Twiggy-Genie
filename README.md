@@ -2,7 +2,7 @@
 
 Order food by chat, from our own web app or any MCP-capable assistant. The AI model suggests; code decides what is allowed.
 
-> Status: in development. The project setup, database and core safety rules are in place so far.
+> Status: in development. The project setup, database, core safety rules and accounts are in place so far.
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): design and trade-offs
 - [PROJECT_RULES.md](PROJECT_RULES.md): requirements and safety rules
@@ -23,6 +23,19 @@ npm run dev
 Open http://localhost:3000. `GET /api/health` reports whether the app and database are up.
 
 After changing `src/db/schema.ts`, run `npm run db:generate` and commit the new migration.
+
+## Get a test token
+
+Each call creates a fresh user with that profile. The token lasts 7 days.
+
+```bash
+curl -X POST http://localhost:3000/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
+# {"token": "..."}
+```
+
+Send it as `Authorization: Bearer <token>`. `allergens` and `budget` are optional, and the limit is 60 tokens a minute per IP address.
 
 ## Checks
 

@@ -10,6 +10,8 @@ export function createDb(connectionString: string) {
 }
 
 export type Db = ReturnType<typeof createDb>;
+/** A connection, or a transaction already in progress. */
+export type DbOrTx = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 // Kept on globalThis so hot reloads in development reuse one pool.
 const cache = globalThis as typeof globalThis & { twiggyDb?: Db };

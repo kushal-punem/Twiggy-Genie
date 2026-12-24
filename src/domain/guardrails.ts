@@ -85,6 +85,16 @@ export function narrowNeeds(needs: DietaryNeeds, extra: Partial<DietaryNeeds>): 
   return { diet, allergens: [...new Set([...needs.allergens, ...(extra.allergens ?? [])])] };
 }
 
+/** Shown as soon as an allergy we can't check is saved, not dish by dish. Null when all are fine. */
+export function allergyWarning(allergens: readonly string[]): string | null {
+  const unverifiable = allergens.filter((a) => !TRACKED.has(a));
+  if (unverifiable.length === 0) return null;
+  const names = listNames(unverifiable);
+  const [noun, pronoun] =
+    unverifiable.length === 1 ? ["allergy", "it's"] : ["allergies", "they're"];
+  return `We've saved your ${names} ${noun}. Restaurants don't give us ${names} information, so we can't confirm any dish is safe, and we won't be able to take orders while ${pronoun} on your profile.`;
+}
+
 function listNames(allergens: readonly string[]) {
   return allergens.map((a) => a.replaceAll("_", " ")).join(", ");
 }

@@ -238,3 +238,10 @@ export const chatMessages = pgTable(
   },
   (t) => [index("chat_messages_user_created_idx").on(t.userId, t.createdAt)],
 );
+
+/** One row per action and caller. The caller is stored hashed, so no IP address is kept. */
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  windowStart: time("window_start").notNull().defaultNow(),
+  count: integer("count").notNull(),
+});

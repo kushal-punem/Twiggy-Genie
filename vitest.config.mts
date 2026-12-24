@@ -7,6 +7,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    setupFiles: ["tests/db/use-test-database.ts"],
     include: ["tests/**/*.test.ts"],
     globalSetup: ["tests/db/global-setup.ts"],
   },
