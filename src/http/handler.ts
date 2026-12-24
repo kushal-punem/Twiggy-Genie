@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authenticate, SESSION_DAYS } from "../auth/tokens";
 import { type Db, getDb } from "../db/client";
-import { DomainError, type ErrorCode } from "../domain/errors";
+import { describeError, DomainError, type ErrorCode, parseInput } from "../domain/errors";
 
 const STATUS: Record<ErrorCode, number> = {
   INVALID_INPUT: 400,
@@ -34,25 +34,11 @@ export function route<C>(handle: (request: NextRequest, context: C) => Promise<R
     } catch (error) {
       // Next.js stops handlers with its own errors during a build. Those are not failures.
       unstable_rethrow(error);
-      if (error instanceof DomainError) {
-        const { code, message, nextStep, orderId } = error;
-        return NextResponse.json(
-          { error: { code, message, next_step: nextStep, order_id: orderId } },
-          { status: STATUS[code] },
-        );
-      }
-      const requestId = crypto.randomUUID();
-      console.error(`Request ${requestId} failed:`, error);
-      return NextResponse.json(
-        {
-          error: {
-            code: "INTERNAL",
-            message: "Something went wrong on our side.",
-            next_step: `Try again. If it keeps failing, quote request ${requestId}.`,
-          },
-        },
-        { status: 500 },
-      );
+      const details = describeError(error);
+      const status = details.code === "INTERNAL" ? 500 : STATUS[details.code];
+      // MCP clients expect this header to say how to log in.
+      const headers = status === 401 ? { "WWW-Authenticate": "Bearer" } : undefined;
+      return NextResponse.json({ error: details }, { status, headers });
     }
   };
 }
@@ -104,19 +90,13 @@ export function readQuery<T extends z.ZodType>(
   return parseInput(schema, values);
 }
 
-export function parseInput<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
-  const result = schema.safeParse(input);
-  if (result.success) return result.data;
-  const problems = result.error.issues.map((issue) =>
-    issue.path.length > 0 ? `${issue.path.join(".")}: ${issue.message}` : issue.message,
-  );
-  throw new DomainError("INVALID_INPUT", problems.join(" "), "Correct the input and try again.");
+export function readBearer(request: NextRequest): string | null {
+  return /^Bearer +(\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1] ?? null;
 }
 
 /** A bearer token if one was sent, otherwise the browser's session cookie. */
 export function readToken(request: NextRequest): string | null {
-  const header = request.headers.get("authorization");
-  if (header !== null) return /^Bearer +(\S+)$/i.exec(header)?.[1] ?? null;
+  if (request.headers.has("authorization")) return readBearer(request);
   return request.cookies.get(SESSION_COOKIE)?.value ?? null;
 }
 

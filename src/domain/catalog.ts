@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Db } from "../db/client";
 import { dishes, profiles, restaurants } from "../db/schema";
 import { allergensField, dietField, loadProfile } from "./accounts";
-import type { City } from "./constants";
+import { type City, DIETS, TRACKED_ALLERGENS } from "./constants";
 import { DomainError } from "./errors";
 import { travelMinutes } from "./eta";
 import { checkDish, narrowNeeds, type DietaryNeeds } from "./guardrails";
@@ -24,10 +24,12 @@ export const searchInput = z
     max_eta_minutes: z.number().positive().optional().describe("Longest delivery time"),
     min_spice: z.int().min(0).max(5).optional().describe("0 is mild, 5 is hottest. Spicy is 3+"),
     max_spice: z.int().min(0).max(5).optional().describe("0 is mild, 5 is hottest"),
-    diet: dietField.optional().describe("A stricter diet for this search only"),
+    diet: dietField
+      .optional()
+      .describe(`Only stricter than the profile, for this search: ${DIETS.join(", ")}`),
     exclude_allergens: allergensField
       .optional()
-      .describe("Extra allergens to avoid for this search only"),
+      .describe(`Also avoid these in this search: ${TRACKED_ALLERGENS.join(", ")}`),
     sort: z.enum(["rating", "price", "eta"]).default("rating"),
     limit: z.int().min(1).max(20).default(5).describe("Restaurants to return"),
     offset: z.int().min(0).max(1_000_000).default(0),

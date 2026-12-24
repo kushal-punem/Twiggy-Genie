@@ -2,7 +2,9 @@
 
 Order food by chat, from our own web app or any MCP-capable assistant. The AI model suggests; code decides what is allowed.
 
-> Status: in development. The project setup, database, core safety rules, accounts and the Commerce API (search, menus, cart, orders) are in place so far.
+> Status: in development. The project setup, database, core safety rules, accounts, the Commerce API and the MCP server are in place so far.
+>
+> Live: https://twiggy-genie-seven-omega.vercel.app
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): design and trade-offs
 - [PROJECT_RULES.md](PROJECT_RULES.md): requirements and safety rules
@@ -36,6 +38,43 @@ curl -X POST http://localhost:3000/api/eval/token \
 ```
 
 Send it as `Authorization: Bearer <token>`. `allergens` and `budget` are optional, and the limit is 60 tokens a minute per IP address.
+
+## Connect an MCP client
+
+The MCP server is at `/mcp`, over Streamable HTTP. It works with 2025-era and 2026 clients, and every request needs a bearer token, such as a test token from above.
+
+With [MCP Inspector](https://github.com/modelcontextprotocol/inspector):
+
+```bash
+npx @modelcontextprotocol/inspector --cli https://twiggy-genie-seven-omega.vercel.app/mcp \
+  --transport http --header "Authorization: Bearer <token>" --method tools/list
+```
+
+In Cursor and other clients that take a JSON config:
+
+```json
+{
+  "mcpServers": {
+    "twiggy": {
+      "url": "https://twiggy-genie-seven-omega.vercel.app/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
+| Tool | What it does |
+|---|---|
+| `search_restaurants` | Finds dishes that fit your diet, allergies and filters |
+| `get_menu` | A restaurant's full menu, with a verdict on each dish |
+| `add_to_cart` | Adds a dish, changes its quantity or removes it |
+| `view_cart` | Dishes, total, delivery time and warnings |
+| `preview_order` | Checks every rule and returns a `confirmation_id`. Orders nothing |
+| `place_order` | Needs that id. Above ₹2,000 or your budget, it asks a second time |
+| `track_order` | Status, timeline and remaining time |
+| `cancel_order` | Works until preparation starts |
+
+A refused call returns `isError: true` with `{"error": {"code", "message", "next_step"}}`.
 
 ## Commerce API
 
