@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: ["format:check", lint, typecheck, test, build]
+        script: ["format:check", lint, typecheck, build]
     name: ${{ matrix.script }}
     steps:
       - uses: actions/checkout@v7
@@ -24,6 +24,34 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run ${{ matrix.script }}
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      db:
+        image: postgres:17-alpine
+        ports: ["5434:5432"]
+        env:
+          POSTGRES_USER: twiggy
+          POSTGRES_PASSWORD: twiggy
+        options: >-
+          --health-cmd "pg_isready -U twiggy"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Check that migrations match the schema
+        run: |
+          npm run db:generate
+          test -z "$(git status --porcelain src/db/migrations)"
 
   secrets:
     name: secret scan

@@ -1,0 +1,21 @@
+# Local development database only. Production uses Neon.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: twiggy-db
+    ports:
+      - "127.0.0.1:5434:5432"
+    environment:
+      POSTGRES_USER: twiggy
+      POSTGRES_PASSWORD: twiggy
+      POSTGRES_DB: twiggy
+    volumes:
+      - twiggy-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U twiggy"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  twiggy-db:
