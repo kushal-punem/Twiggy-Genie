@@ -1,11 +1,14 @@
 import type { getProfile } from "../domain/accounts";
 import type { viewCart } from "../domain/cart";
+import { formatRupees } from "../domain/money";
+import type { lastOffers } from "./offers";
 
 type Situation = {
   profile: Awaited<ReturnType<typeof getProfile>>;
   cart: Awaited<ReturnType<typeof viewCart>>;
   approved: boolean;
   awaitingYes: boolean;
+  offers: ReturnType<typeof lastOffers>;
 };
 
 const RULES = `You are Genie, the ordering assistant of Twiggy, a food delivery app in India. You find food with your tools, fill the cart and preview the order. Be warm and brief: 1 to 4 short sentences, or a short list. Plain text, no tables.
@@ -36,7 +39,7 @@ TRUTH
 - Never call a dish "safe" for an allergy outside the tracked list. Only help with food orders.`;
 
 /** The user's saved needs and cart. No name, email or address is ever sent to a model. */
-export function systemPrompt({ profile, cart, approved, awaitingYes }: Situation) {
+export function systemPrompt({ profile, cart, approved, awaitingYes, offers }: Situation) {
   const lines = [
     `City: ${profile.city}. Diet: ${profile.diet}. Allergies: ${profile.allergens.join(", ") || "none"}. Food budget: ${profile.budget === null ? "not set" : `₹${profile.budget} per order`}.`,
   ];
@@ -53,6 +56,14 @@ export function systemPrompt({ profile, cart, approved, awaitingYes }: Situation
   } else if (awaitingYes) {
     lines.push(
       'You had asked whether to place the order, and this reply is not a clear yes. If they want a change, make it and preview again. If they declined, leave the cart as it is, search, and offer 1 to 3 cheaper or other options for them to choose from. If they seem to agree, ask them to reply with just "yes".',
+    );
+  } else if (offers.length > 0) {
+    const list = offers.map(({ id, name, dishes }, index) => {
+      const choices = dishes.map((d) => `${d.name} ${d.id} ${formatRupees(d.price)}`).join(", ");
+      return `${index + 1}. ${name} (${id}): ${choices}.`;
+    });
+    lines.push(
+      `Your last reply named, in this order: ${list.join(" ")} If they accept an offer, add the dish from exactly that restaurant, using these ids.`,
     );
   }
   return `${RULES}\n\nRIGHT NOW\n${lines.join("\n")}`;

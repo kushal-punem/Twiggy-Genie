@@ -16,6 +16,7 @@ import { getProfile } from "../domain/accounts";
 import { viewCart } from "../domain/cart";
 import { approvedConfirmation, pendingConfirmation } from "./gate";
 import { configuredModels, type Model, withFallback } from "./model";
+import { lastOffers } from "./offers";
 import { systemPrompt } from "./prompt";
 import { genieTools } from "./tools";
 
@@ -105,6 +106,7 @@ export async function chat(db: Db, userId: string, text: string, models?: Model[
       cart,
       approved: approvedId !== null,
       awaitingYes: pendingConfirmation(history) !== null,
+      offers: lastOffers(history),
     }),
     messages: await convertToModelMessages(messages, { tools, ignoreIncompleteToolCalls: true }),
     tools,
