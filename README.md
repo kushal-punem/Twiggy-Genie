@@ -217,11 +217,19 @@ CI runs the first block on every push, plus a secret scan of the full git histor
 
 ## AI usage log
 
-Most of the code, tests and documentation was written by Claude Code, working from the design in ARCHITECTURE.md and the rules in PROJECT_RULES.md. The developer chose the direction, reviewed each step, ran the deployment and made every commit.
+The design came first. Before any code was written, the developer provided four files, which are the [first commit](https://github.com/kushal-punem/Twiggy-Genie/commit/b19e288) in this repo:
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): the technology choices, the modular monolith and their trade-offs
+- [PROJECT_RULES.md](PROJECT_RULES.md): the safety rules, commerce rules, dataset traps, tool behaviour and test checklist
+- [High-level design](Twiggy%20Genie%20HLD.drawio.png): how the parts connect, with every safety rule in one domain layer
+- [Order flow](OneOrderFlow.drawio.png): how one order stays safe, from search to the second confirmation
+
+Claude Code then wrote most of the code, tests and remaining documentation from that design, including the data model section added later to ARCHITECTURE.md. The developer reviewed each step, ran the deployment and made every commit.
 
 | Date | Step | What AI did | What the developer decided or did |
 |---|---|---|---|
-| 24 Dec | Setup, database, domain rules, accounts | Wrote code and tests, one step at a time | Stack and rules; keep the strict block for fish allergies, because the dataset can't prove any dish is fish-free |
+| 24 Dec | Design, before any code | Worked from these files in every later step | Provided the architecture, project rules and both diagrams: the stack, one shared domain layer, single-use confirmation ids, and extending the brief's second question above ₹2,000 to the user's own budget |
+| 24 Dec | Setup, database, domain rules, accounts | Wrote code and tests, one step at a time | Keep the strict block for fish allergies, because the dataset can't prove any dish is fish-free |
 | 24 Dec | Search, cart, confirmation, orders | Wrote code and tests, then broke 11 protections on purpose to test the tests. One break went unnoticed, so that test was rewritten | Reviewed and committed |
 | 25 Dec | Deployment, MCP server, safety checklist | Wrote the server and the 38 live checks | Set up Neon and Vercel, and the API keys |
 | 25 Dec | Genie agent, web app | Wrote the agent, its yes-check and the interface | Rejected the first visual design and chose Material 3 |
