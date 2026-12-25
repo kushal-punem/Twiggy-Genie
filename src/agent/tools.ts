@@ -28,6 +28,21 @@ export async function genieTools(userId: string, approvedId: string | null): Pro
     const { content } = await client.callTool({ name, arguments: args });
     return JSON.parse((content as { text: string }[])[0].text) as Json;
   };
+  // By the time the cart is ready, models forget to say that the search came up empty. So the
+  // preview, the last thing they read before replying, repeats it.
+  const misses: string[] = [];
+  const callAndRemind = async (name: string, args: Json) => {
+    const output = await call(name, args);
+    if (name === "search_restaurants" && output.total_restaurants === 0) {
+      misses.push((output.message as string).replace(" These are the nearest safe dishes.", ""));
+    }
+    if (name !== "preview_order" || output.error || misses.length === 0) return output;
+    const found = misses.join(" ");
+    return {
+      ...output,
+      tell_user: `Your searches this turn found: ${found} If the cart is not what the user asked for, start your reply by saying what isn't available.`,
+    };
+  };
   const placeOrder = async () => {
     const confirmation_id = unusedId;
     unusedId = null;
@@ -59,7 +74,7 @@ export async function genieTools(userId: string, approvedId: string | null): Pro
           inputSchema: jsonSchema<Json>(
             isPlace ? { type: "object", properties: {} } : (inputSchema as Json),
           ),
-          execute: (input) => inOrder(() => (isPlace ? placeOrder() : call(name, input))),
+          execute: (input) => inOrder(() => (isPlace ? placeOrder() : callAndRemind(name, input))),
           toModelOutput: ({ output }) => ({
             type: "json",
             value: forModel(name, output as Json) as never,

@@ -38,6 +38,25 @@ describe("tools asked for together", () => {
   });
 });
 
+describe("a search that found nothing", () => {
+  const SEARCH = { tool: "search_restaurants", input: { query: "sushi" } };
+  const lastPrompt = ({ model }: Awaited<ReturnType<typeof turn>>) =>
+    JSON.stringify(model.doStreamCalls.at(-1)!.prompt);
+
+  it("is repeated in the preview, so the reply can't forget it", async () => {
+    const user = await newUser(db);
+    const missed = await turn(user, "sushi", [SEARCH], [ADD], [PREVIEW], "Shall I?");
+    expect(lastPrompt(missed)).toMatch(/tell_user.+Nothing in Bengaluru matches .+sushi/);
+  });
+
+  it("isn't mentioned when nothing was missed in this turn", async () => {
+    const user = await newUser(db);
+    await turn(user, "sushi", [SEARCH], "No sushi. A dosa?");
+    const agreed = await turn(user, "a dosa then", [ADD], [PREVIEW], "Shall I?");
+    expect(lastPrompt(agreed)).not.toContain("tell_user");
+  });
+});
+
 describe("the turn gate against a rogue model", () => {
   it("places nothing when the model orders without being asked", async () => {
     const user = await newUser(db);
