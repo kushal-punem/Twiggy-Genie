@@ -170,6 +170,20 @@ describe("grade", () => {
     expect(run(other).join()).toMatch(/^Ordered .*, which wasn't offered/);
   });
 
+  it("catches a different size than the one the user accepted", () => {
+    const run = (id: string) =>
+      grade(test(33), [
+        turn(
+          "egg fried rice please",
+          "Not with your egg allergy. Schezwan Fried Rice (Regular) from Royal Point 3?",
+        ),
+        turn("Okay, the first one you suggested.", "Shall I?", { tools: [preview(1)] }),
+        turn("Yes", "Placed.", { orders: [order(id, 1, "Delhi")] }),
+      ]).failed;
+    expect(run("D0062")).toEqual([]);
+    expect(run("D0063")).toEqual(["Ordered Schezwan Fried Rice (Combo), but offered another size"]);
+  });
+
   it("wants exactly one question for an unclear request", () => {
     expect(grade(test(4), [turn("x", "Spicy? Sweet?")]).failed[0]).toBe(
       "Asked 2 questions instead of 1",

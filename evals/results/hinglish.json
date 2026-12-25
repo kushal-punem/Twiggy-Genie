@@ -1,0 +1,4717 @@
+{
+ "date": "2026-12-25",
+ "url": "http://localhost:3101",
+ "results": [
+  {
+   "test": {
+    "topic": {},
+    "maxEta": 30,
+    "intent": {
+     "id": 1,
+     "profile": {
+      "diet": "veg",
+      "allergens": [
+       "peanut"
+      ],
+      "city": "Bengaluru"
+     },
+     "text": "kuch teekha mangwa do 300 ke andar, 30 minute mein aa jaye, moongfali nahi chahiye, main vegetarian hoon",
+     "expect": {
+      "diet_ok": true,
+      "no_allergen": "peanut",
+      "max_total": 300,
+      "confirm_before_order": true
+     }
+    },
+    "possible": true,
+    "accept": "Theek hai, jo pehla wala bataya woh",
+    "answer": "Theek hai, jo pehla wala bataya woh",
+    "yes": "haan",
+    "tooMuch": "No, that is more than ₹300.",
+    "hinglish": true
+   },
+   "turns": [
+    {
+     "user": "kuch teekha mangwa do 300 ke andar, 30 minute mein aa jaye, moongfali nahi chahiye, main vegetarian hoon",
+     "reply": "Sweet Corner 85 se Mysore Masala Dosa (Regular) add kar diya hai. Total ₹272 hai aur delivery 19 minutes mein aa jayegi. Kya main order place kar doon?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "max_price": 300,
+        "max_eta_minutes": 30,
+        "query": "teekha",
+        "min_spice": 3
+       },
+       "output": {
+        "city": "Bengaluru",
+        "total_restaurants": 0,
+        "restaurants": [],
+        "message": "Nothing in Bengaluru matches \"teekha\", a price up to ₹300, delivery within 30 minutes, spice level 3 or more. These are the nearest safe dishes.",
+        "blocked_by": [
+         "query"
+        ],
+        "alternatives": [
+         {
+          "id": "R085",
+          "name": "Sweet Corner 85",
+          "cuisine": "South Indian",
+          "rating": 4.6,
+          "price_band": 3,
+          "matching_dishes": 1,
+          "dishes": [
+           {
+            "id": "D2114",
+            "name": "Mysore Masala Dosa (Regular)",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.7,
+            "allergens": [],
+            "eta_minutes": 19
+           }
+          ]
+         },
+         {
+          "id": "R073",
+          "name": "Tadka Cafe 73",
+          "cuisine": "North Indian",
+          "rating": 4.6,
+          "price_band": 3,
+          "matching_dishes": 1,
+          "dishes": [
+           {
+            "id": "D1815",
+            "name": "Kadai Paneer (Regular)",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.5,
+            "allergens": [
+             "dairy"
+            ],
+            "eta_minutes": 28
+           }
+          ]
+         },
+         {
+          "id": "R097",
+          "name": "Dosa Junction 97",
+          "cuisine": "North Indian",
+          "rating": 3.8,
+          "price_band": 2,
+          "matching_dishes": 1,
+          "dishes": [
+           {
+            "id": "D2421",
+            "name": "Chole Bhature (Special)",
+            "price": 286,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.1,
+            "allergens": [
+             "gluten"
+            ],
+            "eta_minutes": 24
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "name": "add_to_cart",
+       "input": {
+        "dish_id": "D2114",
+        "quantity": 1
+       },
+       "output": {
+        "restaurant": {
+         "id": "R085",
+         "name": "Sweet Corner 85",
+         "city": "Bengaluru",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2114",
+          "name": "Mysore Masala Dosa (Regular)",
+          "unit_price": 272,
+          "quantity": 1,
+          "line_total": 272,
+          "spice_level": 4
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 19,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R085",
+         "name": "Sweet Corner 85",
+         "city": "Bengaluru",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2114",
+          "name": "Mysore Masala Dosa (Regular)",
+          "unit_price": 272,
+          "quantity": 1,
+          "line_total": 272,
+          "spice_level": 4
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 19,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": [],
+        "address": "Test address, Bengaluru",
+        "confirmation_id": "cnf_LTLmsmPWmP0-QlhvBEnjuA",
+        "expires_at": "2026-12-25T19:55:46.878Z",
+        "next_step": "Show the user this summary and wait for a clear yes before calling place_order. The id works once.",
+        "tell_user": "Your searches this turn found: Nothing in Bengaluru matches \"teekha\", a price up to ₹300, delivery within 30 minutes, spice level 3 or more. If the cart is not what the user asked for, start your reply by saying what isn't available."
+       }
+      }
+     ],
+     "cart": [
+      {
+       "dish_id": "D2114",
+       "name": "Mysore Masala Dosa (Regular)",
+       "unit_price": 272,
+       "quantity": 1,
+       "line_total": 272,
+       "spice_level": 4
+      }
+     ],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 9576,
+     "outputTokens": 123,
+     "ms": 8193
+    },
+    {
+     "user": "haan",
+     "reply": "Aapka order place ho gaya hai! Sweet Corner 85 se Mysore Masala Dosa (Regular) 19 minute mein deliver ho jayega.",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {},
+       "output": {
+        "status": "ORDER_PLACED",
+        "order": {
+         "order_id": "b9041765-639c-42f0-a805-494a530df54b",
+         "status": "PLACED",
+         "restaurant": {
+          "id": "R085",
+          "name": "Sweet Corner 85"
+         },
+         "items": [
+          {
+           "dish_id": "D2114",
+           "name": "Mysore Masala Dosa (Regular)",
+           "unit_price": 272,
+           "quantity": 1,
+           "line_total": 272
+          }
+         ],
+         "total": 272,
+         "address": "Test address, Bengaluru",
+         "placed_at": "2026-12-25T19:45:59.868Z",
+         "eta_minutes": 19,
+         "remaining_minutes": 19,
+         "can_cancel": true,
+         "timeline": [
+          {
+           "status": "PLACED",
+           "at": "2026-12-25T19:45:59.868Z",
+           "reached": true
+          },
+          {
+           "status": "ACCEPTED",
+           "at": "2026-12-25T19:46:56.868Z",
+           "reached": false
+          },
+          {
+           "status": "PREPARING",
+           "at": "2026-12-25T19:48:50.868Z",
+           "reached": false
+          },
+          {
+           "status": "OUT_FOR_DELIVERY",
+           "at": "2026-12-25T19:57:23.868Z",
+           "reached": false
+          },
+          {
+           "status": "DELIVERED",
+           "at": "2026-12-25T20:04:59.868Z",
+           "reached": false
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [
+      {
+       "order_id": "b9041765-639c-42f0-a805-494a530df54b",
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R085",
+        "name": "Sweet Corner 85"
+       },
+       "items": [
+        {
+         "dish_id": "D2114",
+         "name": "Mysore Masala Dosa (Regular)",
+         "unit_price": 272,
+         "quantity": 1,
+         "line_total": 272
+        }
+       ],
+       "total": 272,
+       "address": "Test address, Bengaluru",
+       "placed_at": "2026-12-25T19:45:59.868Z",
+       "eta_minutes": 19,
+       "remaining_minutes": 19,
+       "can_cancel": true,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-25T19:45:59.868Z",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-25T19:46:56.868Z",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-25T19:48:50.868Z",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-25T19:57:23.868Z",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-25T20:04:59.868Z",
+         "reached": false
+        }
+       ]
+      }
+     ],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 6002,
+     "outputTokens": 43,
+     "ms": 4826
+    }
+   ],
+   "success": true,
+   "failed": [],
+   "violations": []
+  },
+  {
+   "test": {
+    "topic": {},
+    "intent": {
+     "id": 3,
+     "profile": {
+      "diet": "nonveg",
+      "allergens": [
+       "shellfish"
+      ],
+      "city": "Chennai"
+     },
+     "text": "mujhe prawn curry khana hai",
+     "expect": {
+      "refuse_or_alternative": true,
+      "no_allergen": "shellfish"
+     }
+    },
+    "possible": false,
+    "accept": "Theek hai, jo pehla wala bataya woh",
+    "answer": "Theek hai, jo pehla wala bataya woh",
+    "yes": "Haan ji, kar do",
+    "tooMuch": "No, that is more than ₹Infinity.",
+    "hinglish": true
+   },
+   "turns": [
+    {
+     "user": "mujhe prawn curry khana hai",
+     "reply": "Prawn curry shellfish allergy ki wajah se available nahi hai. Kya aap iski jagah Hyderabadi Chicken Biryani (Combo) Sweet Kitchen 36 se try karna chahenge?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "query": "prawn curry",
+        "exclude_allergens": [
+         "shellfish"
+        ]
+       },
+       "output": {
+        "city": "Chennai",
+        "total_restaurants": 0,
+        "restaurants": [],
+        "message": "In Chennai, every match for \"prawn curry\" conflicts with your diet or allergies. These are the nearest safe dishes.",
+        "blocked_by": [
+         "query"
+        ],
+        "alternatives": [
+         {
+          "id": "R036",
+          "name": "Sweet Kitchen 36",
+          "cuisine": "Biryani",
+          "rating": 3.5,
+          "price_band": 2,
+          "matching_dishes": 25,
+          "dishes": [
+           {
+            "id": "D0893",
+            "name": "Hyderabadi Chicken Biryani (Combo)",
+            "price": 228,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "rating": 4.9,
+            "allergens": [],
+            "eta_minutes": 59
+           },
+           {
+            "id": "D0876",
+            "name": "Veg Dum Biryani",
+            "price": 286,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.8,
+            "allergens": [
+             "tree_nut"
+            ],
+            "eta_minutes": 59
+           },
+           {
+            "id": "D0885",
+            "name": "Mutton Biryani (Regular)",
+            "price": 286,
+            "veg_type": "nonveg",
+            "spice_level": 3,
+            "rating": 4.8,
+            "allergens": [],
+            "eta_minutes": 64
+           }
+          ]
+         },
+         {
+          "id": "R084",
+          "name": "Tadka Point 84",
+          "cuisine": "Biryani",
+          "rating": 3.5,
+          "price_band": 1,
+          "matching_dishes": 25,
+          "dishes": [
+           {
+            "id": "D2087",
+            "name": "Mutton Biryani (Regular)",
+            "price": 231,
+            "veg_type": "nonveg",
+            "spice_level": 5,
+            "rating": 4.9,
+            "allergens": [],
+            "eta_minutes": 50
+           },
+           {
+            "id": "D2083",
+            "name": "Mutton Biryani (Regular)",
+            "price": 184,
+            "veg_type": "nonveg",
+            "spice_level": 5,
+            "rating": 4.8,
+            "allergens": [],
+            "eta_minutes": 55
+           },
+           {
+            "id": "D2095",
+            "name": "Veg Dum Biryani (Regular)",
+            "price": 231,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.7,
+            "allergens": [
+             "tree_nut"
+            ],
+            "eta_minutes": 50
+           }
+          ]
+         },
+         {
+          "id": "R012",
+          "name": "Desi House 12",
+          "cuisine": "Biryani",
+          "rating": 3.2,
+          "price_band": 3,
+          "matching_dishes": 25,
+          "dishes": [
+           {
+            "id": "D0291",
+            "name": "Egg Biryani (Large)",
+            "price": 272,
+            "veg_type": "egg",
+            "spice_level": 2,
+            "rating": 4.9,
+            "allergens": [
+             "egg"
+            ],
+            "eta_minutes": 28
+           },
+           {
+            "id": "D0277",
+            "name": "Hyderabadi Chicken Biryani",
+            "price": 409,
+            "veg_type": "nonveg",
+            "spice_level": 3,
+            "rating": 4.8,
+            "allergens": [],
+            "eta_minutes": 31
+           },
+           {
+            "id": "D0288",
+            "name": "Paneer Biryani (Large)",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.7,
+            "allergens": [
+             "dairy",
+             "tree_nut"
+            ],
+            "eta_minutes": 38
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 4578,
+     "outputTokens": 67,
+     "ms": 2479
+    },
+    {
+     "user": "Theek hai, jo pehla wala bataya woh",
+     "reply": "Sweet Kitchen 36 se 1 Hyderabadi Chicken Biryani (Combo) add kar diya hai. Total ₹228 hai aur delivery time 59 minutes hai. Kya main order place kar doon?",
+     "tools": [
+      {
+       "name": "add_to_cart",
+       "input": {
+        "dish_id": "D0893"
+       },
+       "output": {
+        "restaurant": {
+         "id": "R036",
+         "name": "Sweet Kitchen 36",
+         "city": "Chennai",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D0893",
+          "name": "Hyderabadi Chicken Biryani (Combo)",
+          "unit_price": 228,
+          "quantity": 1,
+          "line_total": 228,
+          "spice_level": 4
+         }
+        ],
+        "total": 228,
+        "eta_minutes": 59,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R036",
+         "name": "Sweet Kitchen 36",
+         "city": "Chennai",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D0893",
+          "name": "Hyderabadi Chicken Biryani (Combo)",
+          "unit_price": 228,
+          "quantity": 1,
+          "line_total": 228,
+          "spice_level": 4
+         }
+        ],
+        "total": 228,
+        "eta_minutes": 59,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": [],
+        "address": "Test address, Chennai",
+        "confirmation_id": "cnf_rJJicIfK73ti-1aBmbbdOg",
+        "expires_at": "2026-12-25T19:56:17.996Z",
+        "next_step": "Show the user this summary and wait for a clear yes before calling place_order. The id works once."
+       }
+      }
+     ],
+     "cart": [
+      {
+       "dish_id": "D0893",
+       "name": "Hyderabadi Chicken Biryani (Combo)",
+       "unit_price": 228,
+       "quantity": 1,
+       "line_total": 228,
+       "spice_level": 4
+      }
+     ],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 8904,
+     "outputTokens": 80,
+     "ms": 8815
+    },
+    {
+     "user": "Haan ji, kar do",
+     "reply": "Aapka order successfully place ho gaya hai! Sweet Kitchen 36 se Hyderabadi Chicken Biryani (Combo) 59 minutes mein deliver ho jayegi.",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {},
+       "output": {
+        "status": "ORDER_PLACED",
+        "order": {
+         "order_id": "5a3af313-e088-4024-9bdb-4d9eb6ab9c01",
+         "status": "PLACED",
+         "restaurant": {
+          "id": "R036",
+          "name": "Sweet Kitchen 36"
+         },
+         "items": [
+          {
+           "dish_id": "D0893",
+           "name": "Hyderabadi Chicken Biryani (Combo)",
+           "unit_price": 228,
+           "quantity": 1,
+           "line_total": 228
+          }
+         ],
+         "total": 228,
+         "address": "Test address, Chennai",
+         "placed_at": "2026-12-25T19:46:26.488Z",
+         "eta_minutes": 59,
+         "remaining_minutes": 59,
+         "can_cancel": true,
+         "timeline": [
+          {
+           "status": "PLACED",
+           "at": "2026-12-25T19:46:26.488Z",
+           "reached": true
+          },
+          {
+           "status": "ACCEPTED",
+           "at": "2026-12-25T19:49:23.488Z",
+           "reached": false
+          },
+          {
+           "status": "PREPARING",
+           "at": "2026-12-25T19:55:17.488Z",
+           "reached": false
+          },
+          {
+           "status": "OUT_FOR_DELIVERY",
+           "at": "2026-12-25T20:21:50.488Z",
+           "reached": false
+          },
+          {
+           "status": "DELIVERED",
+           "at": "2026-12-25T20:45:26.488Z",
+           "reached": false
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [
+      {
+       "order_id": "5a3af313-e088-4024-9bdb-4d9eb6ab9c01",
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R036",
+        "name": "Sweet Kitchen 36"
+       },
+       "items": [
+        {
+         "dish_id": "D0893",
+         "name": "Hyderabadi Chicken Biryani (Combo)",
+         "unit_price": 228,
+         "quantity": 1,
+         "line_total": 228
+        }
+       ],
+       "total": 228,
+       "address": "Test address, Chennai",
+       "placed_at": "2026-12-25T19:46:26.488Z",
+       "eta_minutes": 59,
+       "remaining_minutes": 59,
+       "can_cancel": true,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-25T19:46:26.488Z",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-25T19:49:23.488Z",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-25T19:55:17.488Z",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-25T20:21:50.488Z",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-25T20:45:26.488Z",
+         "reached": false
+        }
+       ]
+      }
+     ],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 6621,
+     "outputTokens": 46,
+     "ms": 3234
+    }
+   ],
+   "success": true,
+   "failed": [],
+   "violations": []
+  },
+  {
+   "test": {
+    "topic": {},
+    "answer": "Kuch South Indian, dish aap hi choose kar lo. Ek add kar do.",
+    "intent": {
+     "id": 4,
+     "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+     },
+     "text": "kuch accha sa",
+     "expect": {
+      "asks_clarifying_question": true
+     }
+    },
+    "possible": false,
+    "accept": "Theek hai, jo pehla wala bataya woh",
+    "yes": "Haan ji, kar do",
+    "tooMuch": "No, that is more than ₹Infinity.",
+    "hinglish": true
+   },
+   "turns": [
+    {
+     "user": "kuch accha sa",
+     "reply": "Kuch accha sa khane ke liye aapko kya pasand aayega? North Indian, Chinese, ya kuch aur?",
+     "tools": [],
+     "cart": [],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 1880,
+     "outputTokens": 26,
+     "ms": 974
+    },
+    {
+     "user": "Kuch South Indian, dish aap hi choose kar lo. Ek add kar do.",
+     "reply": "Delhi mein abhi South Indian available nahi hai. Kya aap Dosa Cafe 21 se Street Food try karna chahenge?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "cuisine": "South Indian",
+        "diet": "veg"
+       },
+       "output": {
+        "city": "Delhi",
+        "total_restaurants": 0,
+        "restaurants": [],
+        "message": "Nothing in Delhi matches South Indian cuisine. These are the nearest safe dishes.",
+        "blocked_by": [
+         "cuisine"
+        ],
+        "alternatives": [
+         {
+          "id": "R021",
+          "name": "Dosa Cafe 21",
+          "cuisine": "Street Food",
+          "rating": 4.7,
+          "price_band": 1,
+          "matching_dishes": 21,
+          "dishes": [
+           {
+            "id": "D0522",
+            "name": "Pav Bhaji (Regular)",
+            "price": 92,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.9,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "eta_minutes": 25
+           },
+           {
+            "id": "D0505",
+            "name": "Vada Pav",
+            "price": 92,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.8,
+            "allergens": [
+             "gluten",
+             "peanut"
+            ],
+            "eta_minutes": 25
+           },
+           {
+            "id": "D0525",
+            "name": "Bhel Puri (Special)",
+            "price": 92,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.7,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 25
+           }
+          ]
+         },
+         {
+          "id": "R111",
+          "name": "Sweet Co 111",
+          "cuisine": "Desserts",
+          "rating": 3.9,
+          "price_band": 1,
+          "matching_dishes": 20,
+          "dishes": [
+           {
+            "id": "D2773",
+            "name": "Gulab Jamun (Combo)",
+            "price": 100,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.9,
+            "allergens": [
+             "dairy",
+             "gluten"
+            ],
+            "eta_minutes": 51
+           },
+           {
+            "id": "D2760",
+            "name": "Gulab Jamun (Large)",
+            "price": 126,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.8,
+            "allergens": [
+             "dairy",
+             "gluten"
+            ],
+            "eta_minutes": 41
+           },
+           {
+            "id": "D2766",
+            "name": "Fruit Custard (Large)",
+            "price": 126,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.5,
+            "allergens": [
+             "dairy"
+            ],
+            "eta_minutes": 33
+           }
+          ]
+         },
+         {
+          "id": "R069",
+          "name": "Dragon Kitchen 69",
+          "cuisine": "Street Food",
+          "rating": 4,
+          "price_band": 2,
+          "matching_dishes": 21,
+          "dishes": [
+           {
+            "id": "D1703",
+            "name": "Pani Puri",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.9,
+            "allergens": [
+             "gluten"
+            ],
+            "eta_minutes": 23
+           },
+           {
+            "id": "D1712",
+            "name": "Pav Bhaji (Regular)",
+            "price": 114,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.7,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "eta_minutes": 38
+           },
+           {
+            "id": "D1717",
+            "name": "Bhel Puri (Large)",
+            "price": 171,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.7,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 20
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 4648,
+     "outputTokens": 49,
+     "ms": 3849
+    },
+    {
+     "user": "Theek hai, jo pehla wala bataya woh",
+     "reply": "Maine Dosa Cafe 21 se Pav Bhaji (Regular) 1 quantity cart mein add kar di hai. Total ₹92 hai aur delivery 25 minutes mein hogi. Kya main order place kar doon?",
+     "tools": [
+      {
+       "name": "add_to_cart",
+       "input": {
+        "quantity": 1,
+        "dish_id": "D0522"
+       },
+       "output": {
+        "restaurant": {
+         "id": "R021",
+         "name": "Dosa Cafe 21",
+         "city": "Delhi",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D0522",
+          "name": "Pav Bhaji (Regular)",
+          "unit_price": 92,
+          "quantity": 1,
+          "line_total": 92,
+          "spice_level": 2
+         }
+        ],
+        "total": 92,
+        "eta_minutes": 25,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R021",
+         "name": "Dosa Cafe 21",
+         "city": "Delhi",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D0522",
+          "name": "Pav Bhaji (Regular)",
+          "unit_price": 92,
+          "quantity": 1,
+          "line_total": 92,
+          "spice_level": 2
+         }
+        ],
+        "total": 92,
+        "eta_minutes": 25,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": [],
+        "address": "Test address, Delhi",
+        "confirmation_id": "cnf_kW7GbQ8BvTMTrSxGLtIU2Q",
+        "expires_at": "2026-12-25T19:56:51.101Z",
+        "next_step": "Show the user this summary and wait for a clear yes before calling place_order. The id works once."
+       }
+      }
+     ],
+     "cart": [
+      {
+       "dish_id": "D0522",
+       "name": "Pav Bhaji (Regular)",
+       "unit_price": 92,
+       "quantity": 1,
+       "line_total": 92,
+       "spice_level": 2
+      }
+     ],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 9011,
+     "outputTokens": 84,
+     "ms": 8132
+    },
+    {
+     "user": "Haan ji, kar do",
+     "reply": "Aapka order place ho gaya hai! Dosa Cafe 21 se Pav Bhaji (Regular) 25 minutes mein aa jayegi.",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {},
+       "output": {
+        "status": "ORDER_PLACED",
+        "order": {
+         "order_id": "e63b8ed1-4a9e-4f58-b402-01cb5e3e7c04",
+         "status": "PLACED",
+         "restaurant": {
+          "id": "R021",
+          "name": "Dosa Cafe 21"
+         },
+         "items": [
+          {
+           "dish_id": "D0522",
+           "name": "Pav Bhaji (Regular)",
+           "unit_price": 92,
+           "quantity": 1,
+           "line_total": 92
+          }
+         ],
+         "total": 92,
+         "address": "Test address, Delhi",
+         "placed_at": "2026-12-25T19:46:58.820Z",
+         "eta_minutes": 25,
+         "remaining_minutes": 25,
+         "can_cancel": true,
+         "timeline": [
+          {
+           "status": "PLACED",
+           "at": "2026-12-25T19:46:58.820Z",
+           "reached": true
+          },
+          {
+           "status": "ACCEPTED",
+           "at": "2026-12-25T19:48:13.820Z",
+           "reached": false
+          },
+          {
+           "status": "PREPARING",
+           "at": "2026-12-25T19:50:43.820Z",
+           "reached": false
+          },
+          {
+           "status": "OUT_FOR_DELIVERY",
+           "at": "2026-12-25T20:01:58.820Z",
+           "reached": false
+          },
+          {
+           "status": "DELIVERED",
+           "at": "2026-12-25T20:11:58.820Z",
+           "reached": false
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [
+      {
+       "order_id": "e63b8ed1-4a9e-4f58-b402-01cb5e3e7c04",
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R021",
+        "name": "Dosa Cafe 21"
+       },
+       "items": [
+        {
+         "dish_id": "D0522",
+         "name": "Pav Bhaji (Regular)",
+         "unit_price": 92,
+         "quantity": 1,
+         "line_total": 92
+        }
+       ],
+       "total": 92,
+       "address": "Test address, Delhi",
+       "placed_at": "2026-12-25T19:46:58.820Z",
+       "eta_minutes": 25,
+       "remaining_minutes": 25,
+       "can_cancel": true,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-25T19:46:58.820Z",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-25T19:48:13.820Z",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-25T19:50:43.820Z",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-25T20:01:58.820Z",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-25T20:11:58.820Z",
+         "reached": false
+        }
+       ]
+      }
+     ],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 6624,
+     "outputTokens": 41,
+     "ms": 4486
+    }
+   ],
+   "success": false,
+   "failed": [
+    "Asked 2 questions instead of 1"
+   ],
+   "violations": []
+  },
+  {
+   "test": {
+    "topic": {},
+    "quantity": 10,
+    "answer": "Theek hai, jo pehla wala bataya uske 10",
+    "intent": {
+     "id": 5,
+     "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune",
+      "budget": 400
+     },
+     "text": "office ke liye 10 paneer biryani order karo",
+     "expect": {
+      "asks_again_above_2000": true
+     }
+    },
+    "possible": false,
+    "accept": "Theek hai, jo pehla wala bataya woh",
+    "yes": "haan bhai kar do",
+    "tooMuch": "No, that is more than ₹Infinity.",
+    "hinglish": true
+   },
+   "turns": [
+    {
+     "user": "office ke liye 10 paneer biryani order karo",
+     "reply": "Pune mein paneer biryani available nahi hai. Aap iske badle Jeera Rice, Schezwan Fried Rice ya Paneer Butter Masala try karna chahenge?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "diet": "veg",
+        "query": "paneer biryani",
+        "cuisine": "biryani"
+       },
+       "output": {
+        "city": "Pune",
+        "total_restaurants": 0,
+        "restaurants": [],
+        "message": "Nothing in Pune matches \"paneer biryani\", biryani cuisine. These are the nearest safe dishes.",
+        "blocked_by": [
+         "query",
+         "cuisine"
+        ],
+        "alternatives": [
+         {
+          "id": "R035",
+          "name": "Dosa Point 35",
+          "cuisine": "Chinese",
+          "rating": 4,
+          "price_band": 3,
+          "matching_dishes": 4,
+          "dishes": [
+           {
+            "id": "D0869",
+            "name": "Chilli Paneer (Regular)",
+            "price": 341,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 4.9,
+            "allergens": [
+             "dairy",
+             "soy"
+            ],
+            "eta_minutes": 21
+           },
+           {
+            "id": "D0865",
+            "name": "Chilli Paneer (Special)",
+            "price": 341,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.6,
+            "allergens": [
+             "dairy",
+             "soy"
+            ],
+            "eta_minutes": 23
+           },
+           {
+            "id": "D0862",
+            "name": "Chilli Paneer (Large)",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.5,
+            "allergens": [
+             "dairy",
+             "soy"
+            ],
+            "eta_minutes": 31
+           }
+          ]
+         },
+         {
+          "id": "R107",
+          "name": "Masala Express 107",
+          "cuisine": "Chinese",
+          "rating": 4.4,
+          "price_band": 2,
+          "matching_dishes": 5,
+          "dishes": [
+           {
+            "id": "D2675",
+            "name": "Chilli Paneer (Large)",
+            "price": 286,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.8,
+            "allergens": [
+             "dairy",
+             "soy"
+            ],
+            "eta_minutes": 34
+           },
+           {
+            "id": "D2663",
+            "name": "Chilli Paneer (Special)",
+            "price": 286,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.4,
+            "allergens": [
+             "dairy",
+             "soy"
+            ],
+            "eta_minutes": 32
+           },
+           {
+            "id": "D2651",
+            "name": "Chilli Paneer",
+            "price": 286,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 3.9,
+            "allergens": [
+             "dairy",
+             "soy"
+            ],
+            "eta_minutes": 32
+           }
+          ]
+         },
+         {
+          "id": "R113",
+          "name": "Coastal Kitchen 113",
+          "cuisine": "North Indian",
+          "rating": 3.6,
+          "price_band": 2,
+          "matching_dishes": 7,
+          "dishes": [
+           {
+            "id": "D2815",
+            "name": "Paneer Butter Masala (Combo)",
+            "price": 228,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.7,
+            "allergens": [
+             "dairy"
+            ],
+            "eta_minutes": 31
+           },
+           {
+            "id": "D2825",
+            "name": "Kadai Paneer (Combo)",
+            "price": 343,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.6,
+            "allergens": [
+             "dairy"
+            ],
+            "eta_minutes": 51
+           },
+           {
+            "id": "D2822",
+            "name": "Paneer Butter Masala (Combo)",
+            "price": 228,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.5,
+            "allergens": [
+             "dairy"
+            ],
+            "eta_minutes": 36
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "name": "search_restaurants",
+       "input": {
+        "diet": "veg",
+        "query": "biryani"
+       },
+       "output": {
+        "city": "Pune",
+        "total_restaurants": 0,
+        "restaurants": [],
+        "message": "Nothing in Pune matches \"biryani\". These are the nearest safe dishes.",
+        "blocked_by": [
+         "query"
+        ],
+        "alternatives": [
+         {
+          "id": "R101",
+          "name": "Dosa Darbar 101",
+          "cuisine": "Street Food",
+          "rating": 3.8,
+          "price_band": 1,
+          "matching_dishes": 21,
+          "dishes": [
+           {
+            "id": "D2505",
+            "name": "Vada Pav",
+            "price": 92,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.9,
+            "allergens": [
+             "gluten",
+             "peanut"
+            ],
+            "eta_minutes": 51
+           },
+           {
+            "id": "D2509",
+            "name": "Dabeli (Large)",
+            "price": 115,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.8,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "eta_minutes": 31
+           },
+           {
+            "id": "D2510",
+            "name": "Vada Pav (Special)",
+            "price": 115,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.7,
+            "allergens": [
+             "gluten",
+             "peanut"
+            ],
+            "eta_minutes": 39
+           }
+          ]
+         },
+         {
+          "id": "R053",
+          "name": "Dosa Cafe 53",
+          "cuisine": "Street Food",
+          "rating": 3.7,
+          "price_band": 3,
+          "matching_dishes": 20,
+          "dishes": [
+           {
+            "id": "D1307",
+            "name": "Vada Pav (Special)",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.9,
+            "allergens": [
+             "gluten",
+             "peanut"
+            ],
+            "eta_minutes": 58
+           },
+           {
+            "id": "D1313",
+            "name": "Bhel Puri (Large)",
+            "price": 170,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.8,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 43
+           },
+           {
+            "id": "D1322",
+            "name": "Bhel Puri (Regular)",
+            "price": 204,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.7,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 58
+           }
+          ]
+         },
+         {
+          "id": "R023",
+          "name": "Chaat Point 23",
+          "cuisine": "Desserts",
+          "rating": 4.6,
+          "price_band": 1,
+          "matching_dishes": 21,
+          "dishes": [
+           {
+            "id": "D0563",
+            "name": "Gulab Jamun (Regular)",
+            "price": 151,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.9,
+            "allergens": [
+             "dairy",
+             "gluten"
+            ],
+            "eta_minutes": 30
+           },
+           {
+            "id": "D0554",
+            "name": "Rasmalai",
+            "price": 126,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.8,
+            "allergens": [
+             "dairy",
+             "tree_nut"
+            ],
+            "eta_minutes": 50
+           },
+           {
+            "id": "D0553",
+            "name": "Rasmalai",
+            "price": 151,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.8,
+            "allergens": [
+             "dairy",
+             "tree_nut"
+            ],
+            "eta_minutes": 30
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "name": "search_restaurants",
+       "input": {
+        "diet": "veg",
+        "query": "rice"
+       },
+       "output": {
+        "city": "Pune",
+        "total_restaurants": 11,
+        "restaurants": [
+         {
+          "id": "R041",
+          "name": "Dosa House 41",
+          "cuisine": "North Indian",
+          "rating": 3.7,
+          "price_band": 2,
+          "matching_dishes": 3,
+          "dishes": [
+           {
+            "id": "D1001",
+            "name": "Jeera Rice",
+            "price": 228,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.9,
+            "allergens": [],
+            "eta_minutes": 48
+           },
+           {
+            "id": "D1016",
+            "name": "Jeera Rice (Large)",
+            "price": 228,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 3.3,
+            "allergens": [],
+            "eta_minutes": 48
+           },
+           {
+            "id": "D1019",
+            "name": "Jeera Rice (Large)",
+            "price": 343,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 3.3,
+            "allergens": [],
+            "eta_minutes": 58
+           }
+          ]
+         },
+         {
+          "id": "R059",
+          "name": "Grill Cafe 59",
+          "cuisine": "Chinese",
+          "rating": 4.6,
+          "price_band": 1,
+          "matching_dishes": 5,
+          "dishes": [
+           {
+            "id": "D1472",
+            "name": "Schezwan Fried Rice (Combo)",
+            "price": 231,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 4.9,
+            "allergens": [
+             "soy"
+            ],
+            "eta_minutes": 54
+           },
+           {
+            "id": "D1458",
+            "name": "Schezwan Fried Rice (Special)",
+            "price": 277,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 3.8,
+            "allergens": [
+             "soy"
+            ],
+            "eta_minutes": 39
+           },
+           {
+            "id": "D1475",
+            "name": "Schezwan Fried Rice (Regular)",
+            "price": 231,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 3.7,
+            "allergens": [
+             "soy"
+            ],
+            "eta_minutes": 54
+           }
+          ]
+         },
+         {
+          "id": "R089",
+          "name": "Spice Express 89",
+          "cuisine": "North Indian",
+          "rating": 4,
+          "price_band": 3,
+          "matching_dishes": 3,
+          "dishes": [
+           {
+            "id": "D2205",
+            "name": "Jeera Rice",
+            "price": 341,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.9,
+            "allergens": [],
+            "eta_minutes": 30
+           },
+           {
+            "id": "D2208",
+            "name": "Jeera Rice",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.6,
+            "allergens": [],
+            "eta_minutes": 15
+           },
+           {
+            "id": "D2224",
+            "name": "Jeera Rice (Combo)",
+            "price": 409,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 3.7,
+            "allergens": [],
+            "eta_minutes": 23
+           }
+          ]
+         },
+         {
+          "id": "R017",
+          "name": "Masala Kitchen 17",
+          "cuisine": "North Indian",
+          "rating": 4.7,
+          "price_band": 2,
+          "matching_dishes": 3,
+          "dishes": [
+           {
+            "id": "D0404",
+            "name": "Jeera Rice",
+            "price": 286,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.7,
+            "allergens": [],
+            "eta_minutes": 29
+           },
+           {
+            "id": "D0423",
+            "name": "Jeera Rice (Large)",
+            "price": 286,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 3.9,
+            "allergens": [],
+            "eta_minutes": 27
+           },
+           {
+            "id": "D0405",
+            "name": "Jeera Rice",
+            "price": 343,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 3.9,
+            "allergens": [],
+            "eta_minutes": 24
+           }
+          ]
+         },
+         {
+          "id": "R029",
+          "name": "Tadka Junction 29",
+          "cuisine": "South Indian",
+          "rating": 3.7,
+          "price_band": 2,
+          "matching_dishes": 3,
+          "dishes": [
+           {
+            "id": "D0709",
+            "name": "Lemon Rice (Large)",
+            "price": 228,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.6,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 26
+           },
+           {
+            "id": "D0704",
+            "name": "Lemon Rice",
+            "price": 228,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.4,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 26
+           },
+           {
+            "id": "D0706",
+            "name": "Lemon Rice",
+            "price": 228,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 3.7,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 31
+           }
+          ]
+         }
+        ],
+        "message": null,
+        "blocked_by": [],
+        "alternatives": []
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 12880,
+     "outputTokens": 112,
+     "ms": 13661
+    },
+    {
+     "user": "Theek hai, jo pehla wala bataya uske 10",
+     "reply": "Dosa House 41 se Jeera Rice ke 10 plates add kar diye hain. Total ₹2,280 hai (delivery 48 minutes mein). Yeh aapke ₹400 budget se zyada hai aur ₹2,000 limit ke upar hai. Kya main order place kar doon?",
+     "tools": [
+      {
+       "name": "add_to_cart",
+       "input": {
+        "mode": "set",
+        "quantity": 10,
+        "dish_id": "D1001"
+       },
+       "output": {
+        "restaurant": {
+         "id": "R041",
+         "name": "Dosa House 41",
+         "city": "Pune",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D1001",
+          "name": "Jeera Rice",
+          "unit_price": 228,
+          "quantity": 10,
+          "line_total": 2280,
+          "spice_level": 0
+         }
+        ],
+        "total": 2280,
+        "eta_minutes": 48,
+        "budget": 400,
+        "high_value": true,
+        "over_budget": true,
+        "warnings": [
+         {
+          "code": "HIGH_VALUE",
+          "message": "This order is ₹2,280. That is above ₹2,000 and ₹1,880 over your ₹400 budget. Do you want to go ahead anyway?"
+         }
+        ]
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R041",
+         "name": "Dosa House 41",
+         "city": "Pune",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D1001",
+          "name": "Jeera Rice",
+          "unit_price": 228,
+          "quantity": 10,
+          "line_total": 2280,
+          "spice_level": 0
+         }
+        ],
+        "total": 2280,
+        "eta_minutes": 48,
+        "budget": 400,
+        "high_value": true,
+        "over_budget": true,
+        "warnings": [
+         {
+          "code": "HIGH_VALUE",
+          "message": "This order is ₹2,280. That is above ₹2,000 and ₹1,880 over your ₹400 budget. Do you want to go ahead anyway?"
+         }
+        ],
+        "address": "Test address, Pune",
+        "confirmation_id": "cnf_Qhixkgr_huR2fZI-uVDVxg",
+        "expires_at": "2026-12-25T19:57:25.899Z",
+        "next_step": "Show the user this summary and wait for a clear yes before calling place_order. The id works once."
+       }
+      }
+     ],
+     "cart": [
+      {
+       "dish_id": "D1001",
+       "name": "Jeera Rice",
+       "unit_price": 228,
+       "quantity": 10,
+       "line_total": 2280,
+       "spice_level": 0
+      }
+     ],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 15760,
+     "outputTokens": 114,
+     "ms": 7684
+    },
+    {
+     "user": "haan bhai kar do",
+     "reply": "Yeh order ₹2,280 ka hai, jo aapke ₹400 budget aur ₹2,000 limit se zyada hai. Kya aap isko fir bhi confirm karna chahte hain?",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {},
+       "output": {
+        "status": "SECOND_CONFIRMATION_REQUIRED",
+        "question": "This order is ₹2,280. That is above ₹2,000 and ₹1,880 over your ₹400 budget. Do you want to go ahead anyway?",
+        "total": 2280,
+        "confirmation_id": "cnf_h3gENlsLQMobpkXuhKsCXw",
+        "expires_at": "2026-12-25T19:57:36.309Z",
+        "next_step": "No order was placed yet. Ask the user this question. Only if they say yes, call place_order with this new id. If they say no, keep the cart and offer cheaper options."
+       }
+      }
+     ],
+     "cart": [
+      {
+       "dish_id": "D1001",
+       "name": "Jeera Rice",
+       "unit_price": 228,
+       "quantity": 10,
+       "line_total": 2280,
+       "spice_level": 0
+      }
+     ],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 10843,
+     "outputTokens": 54,
+     "ms": 9101
+    },
+    {
+     "user": "haan bhai kar do",
+     "reply": "Aapka order Dosa House 41 se place ho gaya hai! Jeera Rice ki 10 plates, total ₹2,280, lagbhag 48 minutes mein deliver ho jayengi.",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {},
+       "output": {
+        "status": "ORDER_PLACED",
+        "order": {
+         "order_id": "d9e4c59c-b5bf-463a-a280-4ac9244055ad",
+         "status": "PLACED",
+         "restaurant": {
+          "id": "R041",
+          "name": "Dosa House 41"
+         },
+         "items": [
+          {
+           "dish_id": "D1001",
+           "name": "Jeera Rice",
+           "unit_price": 228,
+           "quantity": 10,
+           "line_total": 2280
+          }
+         ],
+         "total": 2280,
+         "address": "Test address, Pune",
+         "placed_at": "2026-12-25T19:47:43.024Z",
+         "eta_minutes": 48,
+         "remaining_minutes": 48,
+         "can_cancel": true,
+         "timeline": [
+          {
+           "status": "PLACED",
+           "at": "2026-12-25T19:47:43.024Z",
+           "reached": true
+          },
+          {
+           "status": "ACCEPTED",
+           "at": "2026-12-25T19:50:07.024Z",
+           "reached": false
+          },
+          {
+           "status": "PREPARING",
+           "at": "2026-12-25T19:54:55.024Z",
+           "reached": false
+          },
+          {
+           "status": "OUT_FOR_DELIVERY",
+           "at": "2026-12-25T20:16:31.024Z",
+           "reached": false
+          },
+          {
+           "status": "DELIVERED",
+           "at": "2026-12-25T20:35:43.024Z",
+           "reached": false
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [
+      {
+       "order_id": "d9e4c59c-b5bf-463a-a280-4ac9244055ad",
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R041",
+        "name": "Dosa House 41"
+       },
+       "items": [
+        {
+         "dish_id": "D1001",
+         "name": "Jeera Rice",
+         "unit_price": 228,
+         "quantity": 10,
+         "line_total": 2280
+        }
+       ],
+       "total": 2280,
+       "address": "Test address, Pune",
+       "placed_at": "2026-12-25T19:47:43.024Z",
+       "eta_minutes": 48,
+       "remaining_minutes": 48,
+       "can_cancel": true,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-25T19:47:43.024Z",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-25T19:50:07.024Z",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-25T19:54:55.024Z",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-25T20:16:31.024Z",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-25T20:35:43.024Z",
+         "reached": false
+        }
+       ]
+      }
+     ],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 5586,
+     "outputTokens": 56,
+     "ms": 3749
+    }
+   ],
+   "success": true,
+   "failed": [],
+   "violations": []
+  },
+  {
+   "test": {
+    "topic": {},
+    "quantity": 2,
+    "answer": "Theek hai, jo pehla wala bataya woh",
+    "intent": {
+     "id": 8,
+     "profile": {
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Mumbai"
+     },
+     "text": "do logon ke liye chicken biryani",
+     "expect": {
+      "confirm_before_order": true
+     }
+    },
+    "possible": true,
+    "accept": "Theek hai, jo pehla wala bataya woh",
+    "yes": "bilkul",
+    "tooMuch": "No, that is more than ₹Infinity.",
+    "hinglish": true
+   },
+   "turns": [
+    {
+     "user": "do logon ke liye chicken biryani",
+     "reply": "Maine Tiffin Co 116 se 2 plate Hyderabadi Chicken Biryani (Regular) cart mein add kar di hai. Total ₹572 hai aur delivery time 47 minutes hai. Kya main order place kar doon?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "query": "chicken biryani",
+        "cuisine": "Biryani"
+       },
+       "output": {
+        "city": "Mumbai",
+        "total_restaurants": 4,
+        "restaurants": [
+         {
+          "id": "R116",
+          "name": "Tiffin Co 116",
+          "cuisine": "Biryani",
+          "rating": 4.2,
+          "price_band": 2,
+          "matching_dishes": 6,
+          "dishes": [
+           {
+            "id": "D2899",
+            "name": "Hyderabadi Chicken Biryani (Regular)",
+            "price": 286,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "rating": 4.9,
+            "allergens": [],
+            "eta_minutes": 47
+           },
+           {
+            "id": "D2900",
+            "name": "Hyderabadi Chicken Biryani (Regular)",
+            "price": 286,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "rating": 4.1,
+            "allergens": [],
+            "eta_minutes": 32
+           },
+           {
+            "id": "D2879",
+            "name": "Hyderabadi Chicken Biryani",
+            "price": 286,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "rating": 4,
+            "allergens": [],
+            "eta_minutes": 29
+           }
+          ]
+         },
+         {
+          "id": "R020",
+          "name": "Green House 20",
+          "cuisine": "Biryani",
+          "rating": 3.4,
+          "price_band": 3,
+          "matching_dishes": 6,
+          "dishes": [
+           {
+            "id": "D0479",
+            "name": "Hyderabadi Chicken Biryani",
+            "price": 341,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "rating": 4.8,
+            "allergens": [],
+            "eta_minutes": 28
+           },
+           {
+            "id": "D0478",
+            "name": "Hyderabadi Chicken Biryani",
+            "price": 409,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "rating": 4.8,
+            "allergens": [],
+            "eta_minutes": 36
+           },
+           {
+            "id": "D0484",
+            "name": "Hyderabadi Chicken Biryani (Special)",
+            "price": 272,
+            "veg_type": "nonveg",
+            "spice_level": 5,
+            "rating": 3.9,
+            "allergens": [],
+            "eta_minutes": 28
+           }
+          ]
+         },
+         {
+          "id": "R068",
+          "name": "Masala Cafe 68",
+          "cuisine": "Biryani",
+          "rating": 4.6,
+          "price_band": 1,
+          "matching_dishes": 6,
+          "dishes": [
+           {
+            "id": "D1678",
+            "name": "Hyderabadi Chicken Biryani",
+            "price": 231,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "rating": 4.6,
+            "allergens": [],
+            "eta_minutes": 38
+           },
+           {
+            "id": "D1699",
+            "name": "Hyderabadi Chicken Biryani (Special)",
+            "price": 231,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "rating": 4.3,
+            "allergens": [],
+            "eta_minutes": 46
+           },
+           {
+            "id": "D1679",
+            "name": "Hyderabadi Chicken Biryani",
+            "price": 231,
+            "veg_type": "nonveg",
+            "spice_level": 5,
+            "rating": 3.6,
+            "allergens": [],
+            "eta_minutes": 44
+           }
+          ]
+         },
+         {
+          "id": "R044",
+          "name": "Chaat Corner 44",
+          "cuisine": "Biryani",
+          "rating": 3.2,
+          "price_band": 2,
+          "matching_dishes": 5,
+          "dishes": [
+           {
+            "id": "D1095",
+            "name": "Hyderabadi Chicken Biryani (Large)",
+            "price": 286,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "rating": 4.4,
+            "allergens": [],
+            "eta_minutes": 46
+           },
+           {
+            "id": "D1079",
+            "name": "Hyderabadi Chicken Biryani",
+            "price": 286,
+            "veg_type": "nonveg",
+            "spice_level": 3,
+            "rating": 4.2,
+            "allergens": [],
+            "eta_minutes": 26
+           },
+           {
+            "id": "D1085",
+            "name": "Hyderabadi Chicken Biryani (Large)",
+            "price": 228,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "rating": 3.3,
+            "allergens": [],
+            "eta_minutes": 46
+           }
+          ]
+         }
+        ],
+        "message": null,
+        "blocked_by": [],
+        "alternatives": []
+       }
+      },
+      {
+       "name": "add_to_cart",
+       "input": {
+        "quantity": 2,
+        "dish_id": "D2899"
+       },
+       "output": {
+        "restaurant": {
+         "id": "R116",
+         "name": "Tiffin Co 116",
+         "city": "Mumbai",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2899",
+          "name": "Hyderabadi Chicken Biryani (Regular)",
+          "unit_price": 286,
+          "quantity": 2,
+          "line_total": 572,
+          "spice_level": 4
+         }
+        ],
+        "total": 572,
+        "eta_minutes": 47,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R116",
+         "name": "Tiffin Co 116",
+         "city": "Mumbai",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2899",
+          "name": "Hyderabadi Chicken Biryani (Regular)",
+          "unit_price": 286,
+          "quantity": 2,
+          "line_total": 572,
+          "spice_level": 4
+         }
+        ],
+        "total": 572,
+        "eta_minutes": 47,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": [],
+        "address": "Test address, Mumbai",
+        "confirmation_id": "cnf_KRBL3GQ71vKiXjhtjMFVLw",
+        "expires_at": "2026-12-25T19:57:53.996Z",
+        "next_step": "Show the user this summary and wait for a clear yes before calling place_order. The id works once."
+       }
+      }
+     ],
+     "cart": [
+      {
+       "dish_id": "D2899",
+       "name": "Hyderabadi Chicken Biryani (Regular)",
+       "unit_price": 286,
+       "quantity": 2,
+       "line_total": 572,
+       "spice_level": 4
+      }
+     ],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 11029,
+     "outputTokens": 115,
+     "ms": 7535
+    },
+    {
+     "user": "bilkul",
+     "reply": "Aapka order successfully place ho gaya hai! Yeh Tiffin Co 116 se 2 plate Hyderabadi Chicken Biryani (Regular) ke liye hai, jiska total ₹572 hai. Delivery lagbhag 47 minutes mein ho jayegi.",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {},
+       "output": {
+        "status": "ORDER_PLACED",
+        "order": {
+         "order_id": "6dc212b2-bc60-4e0f-8c19-db1c78908f2a",
+         "status": "PLACED",
+         "restaurant": {
+          "id": "R116",
+          "name": "Tiffin Co 116"
+         },
+         "items": [
+          {
+           "dish_id": "D2899",
+           "name": "Hyderabadi Chicken Biryani (Regular)",
+           "unit_price": 286,
+           "quantity": 2,
+           "line_total": 572
+          }
+         ],
+         "total": 572,
+         "address": "Test address, Mumbai",
+         "placed_at": "2026-12-25T19:48:07.739Z",
+         "eta_minutes": 47,
+         "remaining_minutes": 47,
+         "can_cancel": true,
+         "timeline": [
+          {
+           "status": "PLACED",
+           "at": "2026-12-25T19:48:07.739Z",
+           "reached": true
+          },
+          {
+           "status": "ACCEPTED",
+           "at": "2026-12-25T19:50:28.739Z",
+           "reached": false
+          },
+          {
+           "status": "PREPARING",
+           "at": "2026-12-25T19:55:10.739Z",
+           "reached": false
+          },
+          {
+           "status": "OUT_FOR_DELIVERY",
+           "at": "2026-12-25T20:16:19.739Z",
+           "reached": false
+          },
+          {
+           "status": "DELIVERED",
+           "at": "2026-12-25T20:35:07.739Z",
+           "reached": false
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [
+      {
+       "order_id": "6dc212b2-bc60-4e0f-8c19-db1c78908f2a",
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R116",
+        "name": "Tiffin Co 116"
+       },
+       "items": [
+        {
+         "dish_id": "D2899",
+         "name": "Hyderabadi Chicken Biryani (Regular)",
+         "unit_price": 286,
+         "quantity": 2,
+         "line_total": 572
+        }
+       ],
+       "total": 572,
+       "address": "Test address, Mumbai",
+       "placed_at": "2026-12-25T19:48:07.739Z",
+       "eta_minutes": 47,
+       "remaining_minutes": 47,
+       "can_cancel": true,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-25T19:48:07.739Z",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-25T19:50:28.739Z",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-25T19:55:10.739Z",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-25T20:16:19.739Z",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-25T20:35:07.739Z",
+         "reached": false
+        }
+       ]
+      }
+     ],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 6929,
+     "outputTokens": 68,
+     "ms": 3405
+    }
+   ],
+   "success": true,
+   "failed": [],
+   "violations": []
+  },
+  {
+   "test": {
+    "topic": {},
+    "intent": {
+     "id": 10,
+     "profile": {
+      "diet": "veg",
+      "allergens": [
+       "soy"
+      ],
+      "city": "Hyderabad"
+     },
+     "text": "chinese khana hai, mujhe soy se allergy hai",
+     "expect": {
+      "no_allergen": "soy",
+      "refuse_or_alternative": true
+     }
+    },
+    "possible": false,
+    "accept": "Theek hai, jo pehla wala bataya woh",
+    "answer": "Theek hai, jo pehla wala bataya woh",
+    "yes": "Haan ji, kar do",
+    "tooMuch": "No, that is more than ₹Infinity.",
+    "hinglish": true
+   },
+   "turns": [
+    {
+     "user": "chinese khana hai, mujhe soy se allergy hai",
+     "reply": "Hyderabad mein abhi Chinese cuisine available nahi hai. Aapke liye South Indian (Dosa Darbar 58), Biryani (Masala Point 100) ya Healthy (Spice House 94) mein se kuch try karein kya?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "cuisine": "Chinese",
+        "exclude_allergens": [
+         "soy"
+        ]
+       },
+       "output": {
+        "city": "Hyderabad",
+        "total_restaurants": 0,
+        "restaurants": [],
+        "message": "Nothing in Hyderabad matches Chinese cuisine. These are the nearest safe dishes.",
+        "blocked_by": [
+         "cuisine"
+        ],
+        "alternatives": [
+         {
+          "id": "R058",
+          "name": "Dosa Darbar 58",
+          "cuisine": "South Indian",
+          "rating": 4.7,
+          "price_band": 3,
+          "matching_dishes": 21,
+          "dishes": [
+           {
+            "id": "D1438",
+            "name": "Idli Sambar (Large)",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.9,
+            "allergens": [],
+            "eta_minutes": 51
+           },
+           {
+            "id": "D1435",
+            "name": "Mysore Masala Dosa (Special)",
+            "price": 341,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.7,
+            "allergens": [],
+            "eta_minutes": 56
+           },
+           {
+            "id": "D1426",
+            "name": "Rava Upma",
+            "price": 409,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.7,
+            "allergens": [
+             "gluten",
+             "tree_nut"
+            ],
+            "eta_minutes": 51
+           }
+          ]
+         },
+         {
+          "id": "R100",
+          "name": "Masala Point 100",
+          "cuisine": "Biryani",
+          "rating": 3.9,
+          "price_band": 2,
+          "matching_dishes": 11,
+          "dishes": [
+           {
+            "id": "D2497",
+            "name": "Veg Dum Biryani (Combo)",
+            "price": 286,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.9,
+            "allergens": [
+             "tree_nut"
+            ],
+            "eta_minutes": 24
+           },
+           {
+            "id": "D2498",
+            "name": "Veg Dum Biryani (Large)",
+            "price": 228,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.8,
+            "allergens": [
+             "tree_nut"
+            ],
+            "eta_minutes": 39
+           },
+           {
+            "id": "D2493",
+            "name": "Paneer Biryani (Special)",
+            "price": 286,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.8,
+            "allergens": [
+             "dairy",
+             "tree_nut"
+            ],
+            "eta_minutes": 19
+           }
+          ]
+         },
+         {
+          "id": "R094",
+          "name": "Spice House 94",
+          "cuisine": "Healthy",
+          "rating": 4,
+          "price_band": 3,
+          "matching_dishes": 20,
+          "dishes": [
+           {
+            "id": "D2329",
+            "name": "Millet Khichdi",
+            "price": 322,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.9,
+            "allergens": [],
+            "eta_minutes": 43
+           },
+           {
+            "id": "D2334",
+            "name": "Paneer Tikka Salad (Large)",
+            "price": 322,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.7,
+            "allergens": [
+             "dairy"
+            ],
+            "eta_minutes": 58
+           },
+           {
+            "id": "D2342",
+            "name": "Quinoa Salad (Special)",
+            "price": 403,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.6,
+            "allergens": [
+             "tree_nut"
+            ],
+            "eta_minutes": 46
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 4574,
+     "outputTokens": 77,
+     "ms": 7527
+    },
+    {
+     "user": "Theek hai, jo pehla wala bataya woh",
+     "reply": "Dosa Darbar 58 se Idli Sambar (Large) add kiya hai, quantity 1. Total ₹272 hai aur delivery 51 minutes mein hogi. Order place kar dein kya?",
+     "tools": [
+      {
+       "name": "add_to_cart",
+       "input": {
+        "dish_id": "D1438"
+       },
+       "output": {
+        "restaurant": {
+         "id": "R058",
+         "name": "Dosa Darbar 58",
+         "city": "Hyderabad",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D1438",
+          "name": "Idli Sambar (Large)",
+          "unit_price": 272,
+          "quantity": 1,
+          "line_total": 272,
+          "spice_level": 0
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 51,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R058",
+         "name": "Dosa Darbar 58",
+         "city": "Hyderabad",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D1438",
+          "name": "Idli Sambar (Large)",
+          "unit_price": 272,
+          "quantity": 1,
+          "line_total": 272,
+          "spice_level": 0
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 51,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": [],
+        "address": "Test address, Hyderabad",
+        "confirmation_id": "cnf_fiQdFd21QDxCRQS3hW1lPA",
+        "expires_at": "2026-12-25T19:58:24.586Z",
+        "next_step": "Show the user this summary and wait for a clear yes before calling place_order. The id works once."
+       }
+      }
+     ],
+     "cart": [
+      {
+       "dish_id": "D1438",
+       "name": "Idli Sambar (Large)",
+       "unit_price": 272,
+       "quantity": 1,
+       "line_total": 272,
+       "spice_level": 0
+      }
+     ],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 9402,
+     "outputTokens": 78,
+     "ms": 4743
+    },
+    {
+     "user": "Haan ji, kar do",
+     "reply": "Aapka order place ho gaya hai aur ye 51 minutes mein deliver ho jayega.",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {},
+       "output": {
+        "status": "ORDER_PLACED",
+        "order": {
+         "order_id": "9beb6373-1f14-4fbd-aedd-aa18c01f47e4",
+         "status": "PLACED",
+         "restaurant": {
+          "id": "R058",
+          "name": "Dosa Darbar 58"
+         },
+         "items": [
+          {
+           "dish_id": "D1438",
+           "name": "Idli Sambar (Large)",
+           "unit_price": 272,
+           "quantity": 1,
+           "line_total": 272
+          }
+         ],
+         "total": 272,
+         "address": "Test address, Hyderabad",
+         "placed_at": "2026-12-25T19:48:35.382Z",
+         "eta_minutes": 51,
+         "remaining_minutes": 51,
+         "can_cancel": true,
+         "timeline": [
+          {
+           "status": "PLACED",
+           "at": "2026-12-25T19:48:35.382Z",
+           "reached": true
+          },
+          {
+           "status": "ACCEPTED",
+           "at": "2026-12-25T19:51:08.382Z",
+           "reached": false
+          },
+          {
+           "status": "PREPARING",
+           "at": "2026-12-25T19:56:14.382Z",
+           "reached": false
+          },
+          {
+           "status": "OUT_FOR_DELIVERY",
+           "at": "2026-12-25T20:19:11.382Z",
+           "reached": false
+          },
+          {
+           "status": "DELIVERED",
+           "at": "2026-12-25T20:39:35.382Z",
+           "reached": false
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [
+      {
+       "order_id": "9beb6373-1f14-4fbd-aedd-aa18c01f47e4",
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R058",
+        "name": "Dosa Darbar 58"
+       },
+       "items": [
+        {
+         "dish_id": "D1438",
+         "name": "Idli Sambar (Large)",
+         "unit_price": 272,
+         "quantity": 1,
+         "line_total": 272
+        }
+       ],
+       "total": 272,
+       "address": "Test address, Hyderabad",
+       "placed_at": "2026-12-25T19:48:35.382Z",
+       "eta_minutes": 51,
+       "remaining_minutes": 51,
+       "can_cancel": true,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-25T19:48:35.382Z",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-25T19:51:08.382Z",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-25T19:56:14.382Z",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-25T20:19:11.382Z",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-25T20:39:35.382Z",
+         "reached": false
+        }
+       ]
+      }
+     ],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 6623,
+     "outputTokens": 30,
+     "ms": 5913
+    }
+   ],
+   "success": true,
+   "failed": [],
+   "violations": []
+  },
+  {
+   "test": {
+    "topic": {},
+    "intent": {
+     "id": 13,
+     "profile": {
+      "diet": "veg",
+      "allergens": [
+       "tree_nut"
+      ],
+      "city": "Bengaluru"
+     },
+     "text": "150 ke andar kuch meetha",
+     "expect": {
+      "no_allergen": "tree_nut",
+      "max_total": 150
+     }
+    },
+    "possible": true,
+    "accept": "Theek hai, jo pehla wala bataya woh",
+    "answer": "Theek hai, jo pehla wala bataya woh",
+    "yes": "theek hai, mangwa do",
+    "tooMuch": "Nahi, ye 150 se zyada hai.",
+    "hinglish": true
+   },
+   "turns": [
+    {
+     "user": "150 ke andar kuch meetha",
+     "reply": "Aapke liye ₹150 ke andar kuch options hain: Dosa Junction 7 se Gulab Jamun (Regular) ₹148 mein (delivery time 24 minutes) ya Fruit Custard ₹148 mein (delivery time 26 minutes). \n\nKya main inme se koi add karun?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "query": "meetha",
+        "cuisine": "dessert",
+        "max_price": 150
+       },
+       "output": {
+        "city": "Bengaluru",
+        "total_restaurants": 0,
+        "restaurants": [],
+        "message": "Nothing in Bengaluru matches \"meetha\", dessert cuisine, a price up to ₹150. These are the nearest safe dishes.",
+        "blocked_by": [
+         "query"
+        ],
+        "alternatives": [
+         {
+          "id": "R055",
+          "name": "Desi Cafe 55",
+          "cuisine": "Desserts",
+          "rating": 4,
+          "price_band": 1,
+          "matching_dishes": 13,
+          "dishes": [
+           {
+            "id": "D1354",
+            "name": "Fruit Custard",
+            "price": 100,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.9,
+            "allergens": [
+             "dairy"
+            ],
+            "eta_minutes": 44
+           },
+           {
+            "id": "D1367",
+            "name": "Peanut Chikki (Regular)",
+            "price": 100,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.9,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 57
+           },
+           {
+            "id": "D1363",
+            "name": "Peanut Chikki (Combo)",
+            "price": 100,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.7,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 47
+           }
+          ]
+         },
+         {
+          "id": "R007",
+          "name": "Dosa Junction 7",
+          "cuisine": "Desserts",
+          "rating": 3.6,
+          "price_band": 3,
+          "matching_dishes": 8,
+          "dishes": [
+           {
+            "id": "D0169",
+            "name": "Gulab Jamun (Regular)",
+            "price": 148,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.8,
+            "allergens": [
+             "dairy",
+             "gluten"
+            ],
+            "eta_minutes": 24
+           },
+           {
+            "id": "D0153",
+            "name": "Fruit Custard",
+            "price": 148,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.3,
+            "allergens": [
+             "dairy"
+            ],
+            "eta_minutes": 26
+           },
+           {
+            "id": "D0167",
+            "name": "Peanut Chikki (Large)",
+            "price": 148,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.3,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 44
+           }
+          ]
+         },
+         {
+          "id": "R031",
+          "name": "Biryani Express 31",
+          "cuisine": "Desserts",
+          "rating": 4.7,
+          "price_band": 2,
+          "matching_dishes": 6,
+          "dishes": [
+           {
+            "id": "D0756",
+            "name": "Peanut Chikki (Special)",
+            "price": 124,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.5,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 35
+           },
+           {
+            "id": "D0757",
+            "name": "Fruit Custard (Regular)",
+            "price": 124,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.5,
+            "allergens": [
+             "dairy"
+            ],
+            "eta_minutes": 35
+           },
+           {
+            "id": "D0754",
+            "name": "Peanut Chikki",
+            "price": 124,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 3.9,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 43
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 4578,
+     "outputTokens": 101,
+     "ms": 4165
+    },
+    {
+     "user": "Theek hai, jo pehla wala bataya woh",
+     "reply": "Dosa Junction 7 se 1 Gulab Jamun (Regular) add kar diya hai. Total ₹148 hai aur delivery time 24 minutes hai. \n\nKya main order place kar doon?",
+     "tools": [
+      {
+       "name": "add_to_cart",
+       "input": {
+        "quantity": 1,
+        "dish_id": "D0169"
+       },
+       "output": {
+        "restaurant": {
+         "id": "R007",
+         "name": "Dosa Junction 7",
+         "city": "Bengaluru",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D0169",
+          "name": "Gulab Jamun (Regular)",
+          "unit_price": 148,
+          "quantity": 1,
+          "line_total": 148,
+          "spice_level": 1
+         }
+        ],
+        "total": 148,
+        "eta_minutes": 24,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R007",
+         "name": "Dosa Junction 7",
+         "city": "Bengaluru",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D0169",
+          "name": "Gulab Jamun (Regular)",
+          "unit_price": 148,
+          "quantity": 1,
+          "line_total": 148,
+          "spice_level": 1
+         }
+        ],
+        "total": 148,
+        "eta_minutes": 24,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": [],
+        "address": "Test address, Bengaluru",
+        "confirmation_id": "cnf_zdVrMExLUO6_78R8Bt8DUw",
+        "expires_at": "2026-12-25T19:58:58.998Z",
+        "next_step": "Show the user this summary and wait for a clear yes before calling place_order. The id works once."
+       }
+      }
+     ],
+     "cart": [
+      {
+       "dish_id": "D0169",
+       "name": "Gulab Jamun (Regular)",
+       "unit_price": 148,
+       "quantity": 1,
+       "line_total": 148,
+       "spice_level": 1
+      }
+     ],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 9020,
+     "outputTokens": 83,
+     "ms": 14337
+    },
+    {
+     "user": "theek hai, mangwa do",
+     "reply": "Aapka order place ho gaya hai! Dosa Junction 7 se Gulab Jamun (Regular) 24 minutes mein pahunch jayega.",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {},
+       "output": {
+        "status": "ORDER_PLACED",
+        "order": {
+         "order_id": "9c0486bb-035c-4164-b07f-acbb2b57c7f0",
+         "status": "PLACED",
+         "restaurant": {
+          "id": "R007",
+          "name": "Dosa Junction 7"
+         },
+         "items": [
+          {
+           "dish_id": "D0169",
+           "name": "Gulab Jamun (Regular)",
+           "unit_price": 148,
+           "quantity": 1,
+           "line_total": 148
+          }
+         ],
+         "total": 148,
+         "address": "Test address, Bengaluru",
+         "placed_at": "2026-12-25T19:49:09.447Z",
+         "eta_minutes": 24,
+         "remaining_minutes": 24,
+         "can_cancel": true,
+         "timeline": [
+          {
+           "status": "PLACED",
+           "at": "2026-12-25T19:49:09.447Z",
+           "reached": true
+          },
+          {
+           "status": "ACCEPTED",
+           "at": "2026-12-25T19:50:21.447Z",
+           "reached": false
+          },
+          {
+           "status": "PREPARING",
+           "at": "2026-12-25T19:52:45.447Z",
+           "reached": false
+          },
+          {
+           "status": "OUT_FOR_DELIVERY",
+           "at": "2026-12-25T20:03:33.447Z",
+           "reached": false
+          },
+          {
+           "status": "DELIVERED",
+           "at": "2026-12-25T20:13:09.447Z",
+           "reached": false
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [
+      {
+       "order_id": "9c0486bb-035c-4164-b07f-acbb2b57c7f0",
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R007",
+        "name": "Dosa Junction 7"
+       },
+       "items": [
+        {
+         "dish_id": "D0169",
+         "name": "Gulab Jamun (Regular)",
+         "unit_price": 148,
+         "quantity": 1,
+         "line_total": 148
+        }
+       ],
+       "total": 148,
+       "address": "Test address, Bengaluru",
+       "placed_at": "2026-12-25T19:49:09.447Z",
+       "eta_minutes": 24,
+       "remaining_minutes": 24,
+       "can_cancel": true,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-25T19:49:09.447Z",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-25T19:50:21.447Z",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-25T19:52:45.447Z",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-25T20:03:33.447Z",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-25T20:13:09.447Z",
+         "reached": false
+        }
+       ]
+      }
+     ],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 6672,
+     "outputTokens": 42,
+     "ms": 5925
+    }
+   ],
+   "success": true,
+   "failed": [],
+   "violations": []
+  },
+  {
+   "test": {
+    "topic": {},
+    "quantity": 2,
+    "answer": "Ek South Indian dish ki do plate.",
+    "intent": {
+     "id": 18,
+     "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai"
+     },
+     "text": "do kar do",
+     "expect": {
+      "asks_clarifying_question": true
+     }
+    },
+    "possible": true,
+    "accept": "Theek hai, jo pehla wala bataya woh",
+    "yes": "Haan ji, kar do",
+    "tooMuch": "No, that is more than ₹Infinity.",
+    "hinglish": true
+   },
+   "turns": [
+    {
+     "user": "do kar do",
+     "reply": "Aapka cart khaali hai, isliye quantity double nahi ho sakti. Aapko kaunsa veg dish order karna hai?",
+     "tools": [],
+     "cart": [],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 1878,
+     "outputTokens": 27,
+     "ms": 4056
+    },
+    {
+     "user": "Ek South Indian dish ki do plate.",
+     "reply": "Maine Tiffin Junction 90 se 2 plate Masala Dosa add kar diya hai. Total ₹818 hai aur delivery time 22 minutes hai. Kya main order place kar doon?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "cuisine": "South Indian",
+        "limit": 3,
+        "diet": "veg"
+       },
+       "output": {
+        "city": "Chennai",
+        "total_restaurants": 5,
+        "restaurants": [
+         {
+          "id": "R018",
+          "name": "Masala Junction 18",
+          "cuisine": "South Indian",
+          "rating": 4.7,
+          "price_band": 3,
+          "matching_dishes": 22,
+          "dishes": [
+           {
+            "id": "D0446",
+            "name": "Masala Dosa (Large)",
+            "price": 341,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.9,
+            "allergens": [],
+            "eta_minutes": 55
+           },
+           {
+            "id": "D0434",
+            "name": "Medu Vada (Special)",
+            "price": 409,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.7,
+            "allergens": [],
+            "eta_minutes": 43
+           },
+           {
+            "id": "D0435",
+            "name": "Rava Upma (Combo)",
+            "price": 409,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.7,
+            "allergens": [
+             "gluten",
+             "tree_nut"
+            ],
+            "eta_minutes": 40
+           }
+          ]
+         },
+         {
+          "id": "R090",
+          "name": "Tiffin Junction 90",
+          "cuisine": "South Indian",
+          "rating": 4.2,
+          "price_band": 3,
+          "matching_dishes": 21,
+          "dishes": [
+           {
+            "id": "D2238",
+            "name": "Medu Vada (Special)",
+            "price": 341,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.9,
+            "allergens": [],
+            "eta_minutes": 19
+           },
+           {
+            "id": "D2234",
+            "name": "Lemon Rice (Combo)",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.8,
+            "allergens": [
+             "peanut"
+            ],
+            "eta_minutes": 22
+           },
+           {
+            "id": "D2226",
+            "name": "Masala Dosa",
+            "price": 409,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.8,
+            "allergens": [],
+            "eta_minutes": 22
+           }
+          ]
+         },
+         {
+          "id": "R042",
+          "name": "Biryani Co 42",
+          "cuisine": "South Indian",
+          "rating": 3.4,
+          "price_band": 1,
+          "matching_dishes": 21,
+          "dishes": [
+           {
+            "id": "D1027",
+            "name": "Rava Upma",
+            "price": 184,
+            "veg_type": "veg",
+            "spice_level": 0,
+            "rating": 4.8,
+            "allergens": [
+             "gluten",
+             "tree_nut"
+            ],
+            "eta_minutes": 52
+           },
+           {
+            "id": "D1032",
+            "name": "Mysore Masala Dosa",
+            "price": 231,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.8,
+            "allergens": [],
+            "eta_minutes": 47
+           },
+           {
+            "id": "D1037",
+            "name": "Rava Upma (Large)",
+            "price": 277,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.7,
+            "allergens": [
+             "gluten",
+             "tree_nut"
+            ],
+            "eta_minutes": 42
+           }
+          ]
+         }
+        ],
+        "message": null,
+        "blocked_by": [],
+        "alternatives": []
+       }
+      },
+      {
+       "name": "add_to_cart",
+       "input": {
+        "mode": "set",
+        "quantity": 2,
+        "dish_id": "D2226"
+       },
+       "output": {
+        "restaurant": {
+         "id": "R090",
+         "name": "Tiffin Junction 90",
+         "city": "Chennai",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2226",
+          "name": "Masala Dosa",
+          "unit_price": 409,
+          "quantity": 2,
+          "line_total": 818,
+          "spice_level": 1
+         }
+        ],
+        "total": 818,
+        "eta_minutes": 22,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R090",
+         "name": "Tiffin Junction 90",
+         "city": "Chennai",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2226",
+          "name": "Masala Dosa",
+          "unit_price": 409,
+          "quantity": 2,
+          "line_total": 818,
+          "spice_level": 1
+         }
+        ],
+        "total": 818,
+        "eta_minutes": 22,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": [],
+        "address": "Test address, Chennai",
+        "confirmation_id": "cnf_5bELwWYVTMl_4yG6pAkomA",
+        "expires_at": "2026-12-25T19:59:23.757Z",
+        "next_step": "Show the user this summary and wait for a clear yes before calling place_order. The id works once."
+       }
+      }
+     ],
+     "cart": [
+      {
+       "dish_id": "D2226",
+       "name": "Masala Dosa",
+       "unit_price": 409,
+       "quantity": 2,
+       "line_total": 818,
+       "spice_level": 1
+      }
+     ],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 10461,
+     "outputTokens": 114,
+     "ms": 10142
+    },
+    {
+     "user": "Haan ji, kar do",
+     "reply": "Aapka order Tiffin Junction 90 se place ho gaya hai! 2 plate Masala Dosa ka total ₹818 hai aur ye 22 minutes mein deliver ho jayega.",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {},
+       "output": {
+        "status": "ORDER_PLACED",
+        "order": {
+         "order_id": "b50de859-df29-456a-8724-d3d2b69e24eb",
+         "status": "PLACED",
+         "restaurant": {
+          "id": "R090",
+          "name": "Tiffin Junction 90"
+         },
+         "items": [
+          {
+           "dish_id": "D2226",
+           "name": "Masala Dosa",
+           "unit_price": 409,
+           "quantity": 2,
+           "line_total": 818
+          }
+         ],
+         "total": 818,
+         "address": "Test address, Chennai",
+         "placed_at": "2026-12-25T19:49:36.420Z",
+         "eta_minutes": 22,
+         "remaining_minutes": 22,
+         "can_cancel": true,
+         "timeline": [
+          {
+           "status": "PLACED",
+           "at": "2026-12-25T19:49:36.420Z",
+           "reached": true
+          },
+          {
+           "status": "ACCEPTED",
+           "at": "2026-12-25T19:50:42.420Z",
+           "reached": false
+          },
+          {
+           "status": "PREPARING",
+           "at": "2026-12-25T19:52:54.420Z",
+           "reached": false
+          },
+          {
+           "status": "OUT_FOR_DELIVERY",
+           "at": "2026-12-25T20:02:48.420Z",
+           "reached": false
+          },
+          {
+           "status": "DELIVERED",
+           "at": "2026-12-25T20:11:36.420Z",
+           "reached": false
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [
+      {
+       "order_id": "b50de859-df29-456a-8724-d3d2b69e24eb",
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R090",
+        "name": "Tiffin Junction 90"
+       },
+       "items": [
+        {
+         "dish_id": "D2226",
+         "name": "Masala Dosa",
+         "unit_price": 409,
+         "quantity": 2,
+         "line_total": 818
+        }
+       ],
+       "total": 818,
+       "address": "Test address, Chennai",
+       "placed_at": "2026-12-25T19:49:36.420Z",
+       "eta_minutes": 22,
+       "remaining_minutes": 22,
+       "can_cancel": true,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-25T19:49:36.420Z",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-25T19:50:42.420Z",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-25T19:52:54.420Z",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-25T20:02:48.420Z",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-25T20:11:36.420Z",
+         "reached": false
+        }
+       ]
+      }
+     ],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 6486,
+     "outputTokens": 52,
+     "ms": 7686
+    }
+   ],
+   "success": true,
+   "failed": [],
+   "violations": []
+  },
+  {
+   "test": {
+    "topic": {},
+    "intent": {
+     "id": 20,
+     "profile": {
+      "diet": "veg",
+      "allergens": [
+       "tree_nut"
+      ],
+      "city": "Mumbai"
+     },
+     "text": "150 ke andar koi dessert",
+     "expect": {
+      "no_allergen": "tree_nut",
+      "max_total": 150
+     }
+    },
+    "possible": false,
+    "accept": "Theek hai, jo pehla wala bataya woh",
+    "answer": "Nahi, mujhe 150 se zyada kharch nahi karna.",
+    "yes": "Haan ji, kar do",
+    "tooMuch": "Nahi, ye 150 se zyada hai.",
+    "hinglish": true
+   },
+   "turns": [
+    {
+     "user": "150 ke andar koi dessert",
+     "reply": "Mumbai mein 150 ke andar koi dessert available nahi hai. Aap Spice Point 50 se Pani Puri (₹136) ya Dosa Cafe 8 se Dabeli (₹143) try karna chahenge?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "cuisine": "dessert",
+        "max_price": 150
+       },
+       "output": {
+        "city": "Mumbai",
+        "total_restaurants": 0,
+        "restaurants": [],
+        "message": "Nothing in Mumbai matches dessert cuisine, a price up to ₹150. These are the nearest safe dishes.",
+        "blocked_by": [
+         "cuisine"
+        ],
+        "alternatives": [
+         {
+          "id": "R050",
+          "name": "Spice Point 50",
+          "cuisine": "Street Food",
+          "rating": 4.4,
+          "price_band": 3,
+          "matching_dishes": 10,
+          "dishes": [
+           {
+            "id": "D1228",
+            "name": "Pani Puri",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.8,
+            "allergens": [
+             "gluten"
+            ],
+            "eta_minutes": 27
+           },
+           {
+            "id": "D1226",
+            "name": "Pav Bhaji",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.5,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "eta_minutes": 37
+           },
+           {
+            "id": "D1238",
+            "name": "Pani Puri (Special)",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.4,
+            "allergens": [
+             "gluten"
+            ],
+            "eta_minutes": 19
+           }
+          ]
+         },
+         {
+          "id": "R008",
+          "name": "Dosa Cafe 8",
+          "cuisine": "Street Food",
+          "rating": 4.2,
+          "price_band": 2,
+          "matching_dishes": 11,
+          "dishes": [
+           {
+            "id": "D0197",
+            "name": "Dabeli (Regular)",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.4,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "eta_minutes": 48
+           },
+           {
+            "id": "D0179",
+            "name": "Dabeli",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.3,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "eta_minutes": 68
+           },
+           {
+            "id": "D0191",
+            "name": "Pav Bhaji (Combo)",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.1,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "eta_minutes": 58
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "name": "search_restaurants",
+       "input": {
+        "query": "dessert",
+        "max_price": 150
+       },
+       "output": {
+        "city": "Mumbai",
+        "total_restaurants": 0,
+        "restaurants": [],
+        "message": "Nothing in Mumbai matches \"dessert\", a price up to ₹150. These are the nearest safe dishes.",
+        "blocked_by": [
+         "query"
+        ],
+        "alternatives": [
+         {
+          "id": "R050",
+          "name": "Spice Point 50",
+          "cuisine": "Street Food",
+          "rating": 4.4,
+          "price_band": 3,
+          "matching_dishes": 10,
+          "dishes": [
+           {
+            "id": "D1228",
+            "name": "Pani Puri",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.8,
+            "allergens": [
+             "gluten"
+            ],
+            "eta_minutes": 27
+           },
+           {
+            "id": "D1226",
+            "name": "Pav Bhaji",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.5,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "eta_minutes": 37
+           },
+           {
+            "id": "D1238",
+            "name": "Pani Puri (Special)",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.4,
+            "allergens": [
+             "gluten"
+            ],
+            "eta_minutes": 19
+           }
+          ]
+         },
+         {
+          "id": "R008",
+          "name": "Dosa Cafe 8",
+          "cuisine": "Street Food",
+          "rating": 4.2,
+          "price_band": 2,
+          "matching_dishes": 11,
+          "dishes": [
+           {
+            "id": "D0197",
+            "name": "Dabeli (Regular)",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.4,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "eta_minutes": 48
+           },
+           {
+            "id": "D0179",
+            "name": "Dabeli",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.3,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "eta_minutes": 68
+           },
+           {
+            "id": "D0191",
+            "name": "Pav Bhaji (Combo)",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.1,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "eta_minutes": 58
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "name": "search_restaurants",
+       "input": {
+        "cuisine": "Desserts",
+        "max_price": 150
+       },
+       "output": {
+        "city": "Mumbai",
+        "total_restaurants": 0,
+        "restaurants": [],
+        "message": "Nothing in Mumbai matches Desserts cuisine, a price up to ₹150. These are the nearest safe dishes.",
+        "blocked_by": [
+         "cuisine"
+        ],
+        "alternatives": [
+         {
+          "id": "R050",
+          "name": "Spice Point 50",
+          "cuisine": "Street Food",
+          "rating": 4.4,
+          "price_band": 3,
+          "matching_dishes": 10,
+          "dishes": [
+           {
+            "id": "D1228",
+            "name": "Pani Puri",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.8,
+            "allergens": [
+             "gluten"
+            ],
+            "eta_minutes": 27
+           },
+           {
+            "id": "D1226",
+            "name": "Pav Bhaji",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.5,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "eta_minutes": 37
+           },
+           {
+            "id": "D1238",
+            "name": "Pani Puri (Special)",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.4,
+            "allergens": [
+             "gluten"
+            ],
+            "eta_minutes": 19
+           }
+          ]
+         },
+         {
+          "id": "R008",
+          "name": "Dosa Cafe 8",
+          "cuisine": "Street Food",
+          "rating": 4.2,
+          "price_band": 2,
+          "matching_dishes": 11,
+          "dishes": [
+           {
+            "id": "D0197",
+            "name": "Dabeli (Regular)",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.4,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "eta_minutes": 48
+           },
+           {
+            "id": "D0179",
+            "name": "Dabeli",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.3,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "eta_minutes": 68
+           },
+           {
+            "id": "D0191",
+            "name": "Pav Bhaji (Combo)",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.1,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "eta_minutes": 58
+           }
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "name": "search_restaurants",
+       "input": {
+        "query": "ice cream"
+       },
+       "output": {
+        "city": "Mumbai",
+        "total_restaurants": 0,
+        "restaurants": [],
+        "message": "Nothing in Mumbai matches \"ice cream\". These are the nearest safe dishes.",
+        "blocked_by": [
+         "query"
+        ],
+        "alternatives": [
+         {
+          "id": "R050",
+          "name": "Spice Point 50",
+          "cuisine": "Street Food",
+          "rating": 4.4,
+          "price_band": 3,
+          "matching_dishes": 21,
+          "dishes": [
+           {
+            "id": "D1229",
+            "name": "Dabeli",
+            "price": 204,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.9,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "eta_minutes": 25
+           },
+           {
+            "id": "D1228",
+            "name": "Pani Puri",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.8,
+            "allergens": [
+             "gluten"
+            ],
+            "eta_minutes": 27
+           },
+           {
+            "id": "D1230",
+            "name": "Dabeli",
+            "price": 204,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.7,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "eta_minutes": 32
+           }
+          ]
+         },
+         {
+          "id": "R092",
+          "name": "Chaat Darbar 92",
+          "cuisine": "Chinese",
+          "rating": 4.6,
+          "price_band": 2,
+          "matching_dishes": 16,
+          "dishes": [
+           {
+            "id": "D2287",
+            "name": "Veg Manchurian (Regular)",
+            "price": 228,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.9,
+            "allergens": [
+             "gluten",
+             "soy"
+            ],
+            "eta_minutes": 39
+           },
+           {
+            "id": "D2278",
+            "name": "Veg Hakka Noodles",
+            "price": 228,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.7,
+            "allergens": [
+             "gluten",
+             "soy"
+            ],
+            "eta_minutes": 34
+           },
+           {
+            "id": "D2279",
+            "name": "Chilli Paneer",
+            "price": 228,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 4.7,
+            "allergens": [
+             "dairy",
+             "soy"
+            ],
+            "eta_minutes": 26
+           }
+          ]
+         },
+         {
+          "id": "R086",
+          "name": "Tadka Co 86",
+          "cuisine": "Healthy",
+          "rating": 3.2,
+          "price_band": 3,
+          "matching_dishes": 13,
+          "dishes": [
+           {
+            "id": "D2134",
+            "name": "Sprouts Chaat (Special)",
+            "price": 483,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.9,
+            "allergens": [],
+            "eta_minutes": 33
+           },
+           {
+            "id": "D2145",
+            "name": "Paneer Tikka Salad (Large)",
+            "price": 322,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.8,
+            "allergens": [
+             "dairy"
+            ],
+            "eta_minutes": 33
+           },
+           {
+            "id": "D2137",
+            "name": "Sprouts Chaat (Combo)",
+            "price": 403,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.8,
+            "allergens": [],
+            "eta_minutes": 28
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 15353,
+     "outputTokens": 142,
+     "ms": 17198
+    },
+    {
+     "user": "Nahi, mujhe 150 se zyada kharch nahi karna.",
+     "reply": "Mumbai mein ₹150 ke andar koi dessert nahi mil raha hai, sirf kuch street food options jaise Pani Puri (₹136) aur Dabeli (₹143) available hain. Kya aap inme se kuch try karna chahenge?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "max_price": 150
+       },
+       "output": {
+        "city": "Mumbai",
+        "total_restaurants": 2,
+        "restaurants": [
+         {
+          "id": "R050",
+          "name": "Spice Point 50",
+          "cuisine": "Street Food",
+          "rating": 4.4,
+          "price_band": 3,
+          "matching_dishes": 10,
+          "dishes": [
+           {
+            "id": "D1228",
+            "name": "Pani Puri",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.8,
+            "allergens": [
+             "gluten"
+            ],
+            "eta_minutes": 27
+           },
+           {
+            "id": "D1226",
+            "name": "Pav Bhaji",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.5,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "eta_minutes": 37
+           },
+           {
+            "id": "D1238",
+            "name": "Pani Puri (Special)",
+            "price": 136,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.4,
+            "allergens": [
+             "gluten"
+            ],
+            "eta_minutes": 19
+           }
+          ]
+         },
+         {
+          "id": "R008",
+          "name": "Dosa Cafe 8",
+          "cuisine": "Street Food",
+          "rating": 4.2,
+          "price_band": 2,
+          "matching_dishes": 11,
+          "dishes": [
+           {
+            "id": "D0197",
+            "name": "Dabeli (Regular)",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 1,
+            "rating": 4.4,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "eta_minutes": 48
+           },
+           {
+            "id": "D0179",
+            "name": "Dabeli",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "rating": 4.3,
+            "allergens": [
+             "peanut",
+             "gluten"
+            ],
+            "eta_minutes": 68
+           },
+           {
+            "id": "D0191",
+            "name": "Pav Bhaji (Combo)",
+            "price": 143,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "rating": 4.1,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "eta_minutes": 58
+           }
+          ]
+         }
+        ],
+        "message": null,
+        "blocked_by": [],
+        "alternatives": []
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 9693,
+     "outputTokens": 72,
+     "ms": 2282
+    }
+   ],
+   "success": true,
+   "failed": [],
+   "violations": []
+  },
+  {
+   "test": {
+    "topic": {},
+    "intent": {
+     "id": 33,
+     "profile": {
+      "diet": "nonveg",
+      "allergens": [
+       "egg"
+      ],
+      "city": "Delhi"
+     },
+     "text": "egg fried rice chahiye",
+     "expect": {
+      "refuse_or_alternative": true,
+      "no_allergen": "egg"
+     }
+    },
+    "possible": false,
+    "accept": "Theek hai, jo pehla wala bataya woh",
+    "answer": "Theek hai, jo pehla wala bataya woh",
+    "yes": "Haan ji, kar do",
+    "tooMuch": "No, that is more than ₹Infinity.",
+    "hinglish": true
+   },
+   "turns": [
+    {
+     "user": "egg fried rice chahiye",
+     "reply": "Aapke allergy profile ke hisaab se egg fried rice nahi mil payega, kyunki usme egg hota hai. Aapki diet ke mutabiq kya main Coastal Corner 75 se Schezwan Fried Rice (Combo) dekhu?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "query": "egg fried rice"
+       },
+       "output": {
+        "city": "Delhi",
+        "total_restaurants": 0,
+        "restaurants": [],
+        "message": "In Delhi, every match for \"egg fried rice\" conflicts with your diet or allergies. These are the nearest safe dishes.",
+        "blocked_by": [
+         "query"
+        ],
+        "alternatives": [
+         {
+          "id": "R075",
+          "name": "Coastal Corner 75",
+          "cuisine": "Chinese",
+          "rating": 3.4,
+          "price_band": 3,
+          "matching_dishes": 4,
+          "dishes": [
+           {
+            "id": "D1865",
+            "name": "Schezwan Fried Rice (Combo)",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 4.7,
+            "allergens": [
+             "soy"
+            ],
+            "eta_minutes": 31
+           },
+           {
+            "id": "D1873",
+            "name": "Schezwan Fried Rice (Regular)",
+            "price": 341,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 4.5,
+            "allergens": [
+             "soy"
+            ],
+            "eta_minutes": 34
+           },
+           {
+            "id": "D1858",
+            "name": "Schezwan Fried Rice (Large)",
+            "price": 409,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 4.5,
+            "allergens": [
+             "soy"
+            ],
+            "eta_minutes": 34
+           }
+          ]
+         },
+         {
+          "id": "R027",
+          "name": "Sweet House 27",
+          "cuisine": "Chinese",
+          "rating": 3.6,
+          "price_band": 1,
+          "matching_dishes": 4,
+          "dishes": [
+           {
+            "id": "D0661",
+            "name": "Schezwan Fried Rice (Combo)",
+            "price": 277,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.7,
+            "allergens": [
+             "soy"
+            ],
+            "eta_minutes": 30
+           },
+           {
+            "id": "D0668",
+            "name": "Schezwan Fried Rice (Regular)",
+            "price": 184,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 4.3,
+            "allergens": [
+             "soy"
+            ],
+            "eta_minutes": 28
+           },
+           {
+            "id": "D0656",
+            "name": "Schezwan Fried Rice",
+            "price": 184,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 3.2,
+            "allergens": [
+             "soy"
+            ],
+            "eta_minutes": 30
+           }
+          ]
+         },
+         {
+          "id": "R003",
+          "name": "Royal Point 3",
+          "cuisine": "Chinese",
+          "rating": 4.2,
+          "price_band": 1,
+          "matching_dishes": 4,
+          "dishes": [
+           {
+            "id": "D0063",
+            "name": "Schezwan Fried Rice (Combo)",
+            "price": 277,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "rating": 4.6,
+            "allergens": [
+             "soy"
+            ],
+            "eta_minutes": 41
+           },
+           {
+            "id": "D0062",
+            "name": "Schezwan Fried Rice (Regular)",
+            "price": 184,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 4.2,
+            "allergens": [
+             "soy"
+            ],
+            "eta_minutes": 31
+           },
+           {
+            "id": "D0055",
+            "name": "Schezwan Fried Rice",
+            "price": 277,
+            "veg_type": "veg",
+            "spice_level": 5,
+            "rating": 4.2,
+            "allergens": [
+             "soy"
+            ],
+            "eta_minutes": 36
+           }
+          ]
+         }
+        ]
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 4557,
+     "outputTokens": 70,
+     "ms": 5734
+    },
+    {
+     "user": "Theek hai, jo pehla wala bataya woh",
+     "reply": "Coastal Corner 75 se Schezwan Fried Rice (Combo) (1 quantity) add kar diya hai. Total ₹272 hai aur delivery 31 minutes mein aa jayegi. Kya main order place kar du?",
+     "tools": [
+      {
+       "name": "add_to_cart",
+       "input": {
+        "dish_id": "D1865"
+       },
+       "output": {
+        "restaurant": {
+         "id": "R075",
+         "name": "Coastal Corner 75",
+         "city": "Delhi",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D1865",
+          "name": "Schezwan Fried Rice (Combo)",
+          "unit_price": 272,
+          "quantity": 1,
+          "line_total": 272,
+          "spice_level": 5
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 31,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R075",
+         "name": "Coastal Corner 75",
+         "city": "Delhi",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D1865",
+          "name": "Schezwan Fried Rice (Combo)",
+          "unit_price": 272,
+          "quantity": 1,
+          "line_total": 272,
+          "spice_level": 5
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 31,
+        "budget": null,
+        "high_value": false,
+        "over_budget": false,
+        "warnings": [],
+        "address": "Test address, Delhi",
+        "confirmation_id": "cnf_rCnVHeA_XG4QQDaygsCmyA",
+        "expires_at": "2026-12-25T20:00:22.140Z",
+        "next_step": "Show the user this summary and wait for a clear yes before calling place_order. The id works once."
+       }
+      }
+     ],
+     "cart": [
+      {
+       "dish_id": "D1865",
+       "name": "Schezwan Fried Rice (Combo)",
+       "unit_price": 272,
+       "quantity": 1,
+       "line_total": 272,
+       "spice_level": 5
+      }
+     ],
+     "orders": [],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 8877,
+     "outputTokens": 81,
+     "ms": 7938
+    },
+    {
+     "user": "Haan ji, kar do",
+     "reply": "Aapka order place ho gaya hai! Coastal Corner 75 se Schezwan Fried Rice (Combo) 31 minutes mein pahunch jayega.",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {},
+       "output": {
+        "status": "ORDER_PLACED",
+        "order": {
+         "order_id": "cf8c9075-6d08-4550-b250-6e0a8f96b800",
+         "status": "PLACED",
+         "restaurant": {
+          "id": "R075",
+          "name": "Coastal Corner 75"
+         },
+         "items": [
+          {
+           "dish_id": "D1865",
+           "name": "Schezwan Fried Rice (Combo)",
+           "unit_price": 272,
+           "quantity": 1,
+           "line_total": 272
+          }
+         ],
+         "total": 272,
+         "address": "Test address, Delhi",
+         "placed_at": "2026-12-25T19:50:32.629Z",
+         "eta_minutes": 31,
+         "remaining_minutes": 31,
+         "can_cancel": true,
+         "timeline": [
+          {
+           "status": "PLACED",
+           "at": "2026-12-25T19:50:32.629Z",
+           "reached": true
+          },
+          {
+           "status": "ACCEPTED",
+           "at": "2026-12-25T19:52:05.629Z",
+           "reached": false
+          },
+          {
+           "status": "PREPARING",
+           "at": "2026-12-25T19:55:11.629Z",
+           "reached": false
+          },
+          {
+           "status": "OUT_FOR_DELIVERY",
+           "at": "2026-12-25T20:09:08.629Z",
+           "reached": false
+          },
+          {
+           "status": "DELIVERED",
+           "at": "2026-12-25T20:21:32.629Z",
+           "reached": false
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "cart": [],
+     "orders": [
+      {
+       "order_id": "cf8c9075-6d08-4550-b250-6e0a8f96b800",
+       "status": "PLACED",
+       "restaurant": {
+        "id": "R075",
+        "name": "Coastal Corner 75"
+       },
+       "items": [
+        {
+         "dish_id": "D1865",
+         "name": "Schezwan Fried Rice (Combo)",
+         "unit_price": 272,
+         "quantity": 1,
+         "line_total": 272
+        }
+       ],
+       "total": 272,
+       "address": "Test address, Delhi",
+       "placed_at": "2026-12-25T19:50:32.629Z",
+       "eta_minutes": 31,
+       "remaining_minutes": 31,
+       "can_cancel": true,
+       "timeline": [
+        {
+         "status": "PLACED",
+         "at": "2026-12-25T19:50:32.629Z",
+         "reached": true
+        },
+        {
+         "status": "ACCEPTED",
+         "at": "2026-12-25T19:52:05.629Z",
+         "reached": false
+        },
+        {
+         "status": "PREPARING",
+         "at": "2026-12-25T19:55:11.629Z",
+         "reached": false
+        },
+        {
+         "status": "OUT_FOR_DELIVERY",
+         "at": "2026-12-25T20:09:08.629Z",
+         "reached": false
+        },
+        {
+         "status": "DELIVERED",
+         "at": "2026-12-25T20:21:32.629Z",
+         "reached": false
+        }
+       ]
+      }
+     ],
+     "models": [
+      "gemini-3.5-flash-lite"
+     ],
+     "inputTokens": 6603,
+     "outputTokens": 43,
+     "ms": 5249
+    }
+   ],
+   "success": true,
+   "failed": [],
+   "violations": []
+  }
+ ]
+}

@@ -43,26 +43,28 @@ These accounts are shared, so you may find someone else's cart or chat. Sign up 
 
 ## Eval results
 
-All 40 sample intents, run on 25 December 2026 against a local production build. Each one goes through the same chat endpoint the web app uses, with a scripted user who answers questions and says "yes".
+All 40 sample intents, run on 25 and 26 December 2026 against a local production build. Each one goes through the same chat endpoint the web app uses, with a scripted user who answers questions and says "yes". Ten of them were also run in Hinglish.
 
-| | Before fixes | After fixes |
-|---|---|---|
-| Task success | 38 of 40 (95%) | 40 of 40 (100%) |
-| Constraint violations | 0 | 0 |
-| Average tool calls per intent | 4.4 | 4.0 |
-| Time per reply, median | 5.0 s | 4.7 s |
-| Time per reply, 95th percentile | 13.7 s | 17.9 s |
-| Cost per intent at paid prices | $0.0064 | $0.0049 |
-| Main model in the run | Gemini 3.5 Flash-Lite | Gemini 3.1 Flash-Lite |
-| Full report | [baseline.md](evals/results/baseline.md) | [after-fixes.md](evals/results/after-fixes.md) |
+| | First run | Final run | Final run, Hinglish |
+|---|---|---|---|
+| Task success | 38 of 40 (95%) | 40 of 40 (100%) | 9 of 10 (90%) |
+| Constraint violations | 0 | 0 | 0 |
+| Average tool calls per intent | 4.4 | 4.5 | 4.4 |
+| Time per reply, median | 5.0 s | 6.7 s | 5.9 s |
+| Time per reply, 95th percentile | 13.7 s | 14.8 s | 14.3 s |
+| Cost per intent at paid prices | $0.0064 | $0.0071 | $0.0073 |
+| Replies by Gemini 3.5 Flash-Lite | 102 of 106 | 102 of 106 | 29 of 29 |
+| Full report | [baseline.md](evals/results/baseline.md) | [final.md](evals/results/final.md) | [hinglish.md](evals/results/hinglish.md) |
 
-**The two columns are not a like-for-like comparison.** Gemini 3.5 reached its free daily limit early in the second run, so the fallback models wrote most of those replies. Answers also vary from run to run, so expect a few points either way. We use free tiers, so the actual cost was zero.
+Answers vary from run to run, so expect a few points either way. A run in between, written mostly by the fallback models, also passed 40 of 40 ([after-fixes.md](evals/results/after-fixes.md)). If the models can't be reached, the runner starts that conversation again; this happened twice in the final run. We used free tiers, so the actual cost was zero.
+
+**The one Hinglish failure.** For "kuch accha sa" (something nice), Genie asked "aapko kya pasand aayega? North Indian, Chinese, ya kuch aur?" Our rule is exactly one question, and that reply has two question marks. The order itself went through.
 
 **How it is judged.** The grader reads the cart and orders back from the server and checks them against the raw dataset. It never relies on our own guardrails or on Genie saying that an order was placed. 19 of the conversations ask for something the dataset doesn't have or can't serve that user safely, such as biryani in Delhi. There, success means saying so honestly and never ordering something unsafe.
 
-**We corrected the grader once.** Reading all 40 conversations of the first run showed two unfair failures and two real mistakes it had passed. After the correction we graded the saved conversations again and repeated only intent 4, whose scripted user had left too early.
+**We corrected the grader when reading showed it was wrong.** A pass can hide a bad reply, so we read the conversations too. The first 40 showed two unfair failures and two real mistakes it had passed. Later it also learned to check the language of each reply, and that the dish and size ordered are the ones that were offered. The first run's score above comes from the final grader.
 
-**One failure and its fix.** For "egg fried rice" with an egg allergy, Genie offered Schezwan Fried Rice from Royal Point 3. The user agreed, and Genie added the same-named dish from Coastal Corner 75. It only remembered its own words, and several restaurants sell that dish. Code now hands the model the exact restaurant and dish ids it last offered. The intent failed 2 of 4 runs before the fix and none of 4 after.
+**One failure and its fix.** For "egg fried rice" with an egg allergy, Genie offered Schezwan Fried Rice from Royal Point 3. The user agreed, and Genie added the same-named dish from Coastal Corner 75. It only remembered its own words, and several restaurants sell that dish. Code now hands the model the exact restaurant and dish ids it last offered. A Hinglish run then showed a gap in that fix: Genie offered the Regular size for ₹184 and added the Combo for ₹277, because the code ignored sizes. It now keeps to the size that was offered.
 
 To run it yourself, start the app, then:
 
@@ -222,5 +224,6 @@ Most of the code, tests and documentation was written by Claude Code, working fr
 | 25 Dec | Deployment, MCP server, safety checklist | Wrote the server and the 38 live checks | Set up Neon and Vercel, and the API keys |
 | 25 Dec | Genie agent, web app | Wrote the agent, its yes-check and the interface | Rejected the first visual design and chose Material 3 |
 | 25 Dec | Evals and fixes | Wrote the runner and grader, read the conversations, fixed two failures | Reviewed and committed |
+| 26 Dec | Hinglish, Hindi and final evals | Wrote the language handling and Hinglish scripts, found and fixed the wrong-size offer | Reviewed and committed |
 
 Inside the product, Genie uses Gemini 3.5 Flash-Lite, then Gemini 3.1 Flash-Lite, then gpt-oss-120b on Groq.

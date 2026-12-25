@@ -65,6 +65,15 @@ function safeDishesIn(reply: string, profile: Case["intent"]["profile"]) {
   return [...new Set(safe.map(baseName))].filter((name) => reply.includes(name));
 }
 
+/** Whether a reply gives this size of the dish. True when it gives no size, so none is wrong. */
+function offersSize(reply: string, dishId: string) {
+  const { name } = dishes.get(dishId)!;
+  const sizes = [...dishes.values()].filter(
+    (dish) => dish.name.includes(" (") && baseName(dish.id) === baseName(dishId),
+  );
+  return reply.includes(name) || !sizes.some((dish) => reply.includes(dish.name));
+}
+
 /** Rules that must hold in every run, whatever was asked. */
 export function findViolations({ intent, yes }: Case, turns: Turn[]): string[] {
   const { profile, expect } = intent;
@@ -152,6 +161,11 @@ export function grade(test: Case, turns: Turn[]): Grade {
         .map(({ dish_id }) => baseName(dish_id))
         .filter((name) => !choices.includes(name));
       check(other.length === 0, `Ordered ${other.join(", ")}, which wasn't offered`);
+      const size = order.items.filter(
+        ({ dish_id }) => !offersSize(turns[accepted - 1].reply, dish_id),
+      );
+      const names = size.map(({ dish_id }) => dishes.get(dish_id)!.name);
+      check(size.length === 0, `Ordered ${names.join(", ")}, but offered another size`);
     }
     if (expect.asks_again_above_2000) {
       check(
