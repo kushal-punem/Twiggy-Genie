@@ -12,7 +12,7 @@ import { Message } from "./message";
 const IDEAS = [
   "Something spicy under ₹300 in 30 minutes",
   "A light lunch for two",
-  "The best rated dessert near me",
+  "Kuch teekha mangwa do, 300 ke andar",
 ];
 
 type Props = {

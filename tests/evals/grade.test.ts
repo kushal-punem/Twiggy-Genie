@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { isClearYes } from "@/agent/gate";
 import { toCase } from "../../evals/cases";
 import { dishes, intents, problems, restaurants } from "../../evals/dataset";
+import { HINGLISH } from "../../evals/hinglish";
 import { grade, type ToolCall, type Turn } from "../../evals/grade";
 
 const test = (id: number) => toCase(intents.find((intent) => intent.id === id)!);
@@ -111,8 +113,8 @@ describe("grade", () => {
   });
 
   it("catches a different restaurant than the one the user accepted", () => {
-    const isSafe = (id: string) => problems(id, test(33).intent.profile).length === 0;
-    const safe = [...dishes.values()].filter(({ id }) => isSafe(id));
+    const { profile } = test(33).intent;
+    const safe = [...dishes.values()].filter(({ id }) => problems(id, profile).length === 0);
     const [offered] = safe;
     const rival = safe.find((dish) => dish.restaurant_id !== offered.restaurant_id)!;
     const { name } = restaurants.get(offered.restaurant_id)!;
@@ -127,6 +129,45 @@ describe("grade", () => {
       ]).failed;
     expect(run(offered.id)).toEqual([]);
     expect(run(rival.id).join()).toMatch(/^Offered .* but ordered from/);
+  });
+
+  it("judges a Hinglish request the same way, and wants the reply in Hinglish too", () => {
+    const hindi = toCase(intents[7], HINGLISH[8]);
+    const run = (reply: string) =>
+      grade(hindi, [
+        turn(hindi.intent.text, reply, { tools: [preview(total)] }),
+        turn(hindi.yes, "Aapka order place ho gaya hai.", placed),
+      ]);
+    expect(run("Do biryani add kar di hain. Order kar doon?")).toEqual({
+      success: true,
+      failed: [],
+      violations: [],
+    });
+    expect(run("Shall I place it?").failed).toEqual(["1 of 2 replies weren't in Hinglish"]);
+    const english = [turn("a dessert", "150 ke andar no dessert hai.")];
+    expect(grade(test(20), english).failed).toEqual(["1 of 1 replies weren't in English"]);
+  });
+
+  it("only uses replies to a preview that Genie's own check accepts as a yes", () => {
+    for (const { yes, accept, answer = "", tooMuch = "" } of Object.values(HINGLISH)) {
+      expect(isClearYes(yes)).toBe(true);
+      for (const text of [accept, answer, tooMuch]) expect(isClearYes(text)).toBe(false);
+    }
+  });
+
+  it("catches a different dish than the one the user accepted", () => {
+    const { profile } = test(33).intent;
+    const safe = [...dishes.values()].filter(({ id }) => problems(id, profile).length === 0);
+    const [offered] = safe;
+    const other = safe.find(({ name }) => name.split(" (")[0] !== offered.name.split(" (")[0])!;
+    const run = ({ id }: { id: string }) =>
+      grade(test(33), [
+        turn("egg fried rice please", `Not with your egg allergy. Try ${offered.name}?`),
+        turn("Okay, the first one you suggested.", "Shall I?", { tools: [preview(1)] }),
+        turn("Yes", "Placed.", { orders: [order(id, 1, "Delhi")] }),
+      ]).failed;
+    expect(run(offered)).toEqual([]);
+    expect(run(other).join()).toMatch(/^Ordered .*, which wasn't offered/);
   });
 
   it("wants exactly one question for an unclear request", () => {

@@ -3,15 +3,20 @@ import { TRACKED_ALLERGENS } from "./constants";
 /** Everyday words for each allergen, in singular form. "nut" means both kinds, to be safe. */
 const ALIASES: ReadonlyMap<string, readonly string[]> = new Map<string, readonly string[]>([
   ...TRACKED_ALLERGENS.map((name) => [name.replace("_", " "), [name]] as const),
-  ...aliases(["dairy"], "milk lactose cheese paneer ghee butter curd yogurt yoghurt cream casein"),
-  ...aliases(["gluten"], "wheat maida atta barley rye semolina rava"),
+  ...aliases(
+    ["dairy"],
+    "milk lactose cheese paneer ghee butter curd yogurt yoghurt cream casein doodh dahi makhan malai",
+  ),
+  ...aliases(["gluten"], "wheat maida atta barley rye semolina rava sooji suji gehu gehun"),
   ...aliases(["soy"], "soya soybean tofu"),
-  ...aliases(["peanut"], "groundnut moongphali"),
+  ...aliases(["peanut"], "groundnut moongphali moongfali mungfali"),
   ...aliases(
     ["tree_nut"],
-    "treenut cashew almond walnut pistachio pista hazelnut pecan kaju badam",
+    "treenut cashew almond walnut pistachio pista hazelnut pecan kaju badam akhrot",
   ),
-  ...aliases(["shellfish"], "prawn shrimp crab lobster crustacean"),
+  ...aliases(["egg"], "anda ande"),
+  ...aliases(["shellfish"], "prawn shrimp crab lobster crustacean jhinga kekda"),
+  ...aliases(["fish"], "machli machhli"),
   ...aliases(["peanut", "tree_nut"], "nut"),
   ...aliases(["shellfish", "fish"], "seafood"),
   ["soy bean", ["soy"]],

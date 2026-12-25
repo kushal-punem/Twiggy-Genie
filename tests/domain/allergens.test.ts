@@ -22,6 +22,11 @@ describe("normalizeAllergens", () => {
     ["no peanuts", ["peanut"]],
     ["dairy allergy", ["dairy"]],
     ["I'm allergic to soy", ["soy"]],
+    ["doodh", ["dairy"]],
+    ["moongfali", ["peanut"]],
+    ["anda", ["egg"]],
+    ["jhinga", ["shellfish"]],
+    ["machli", ["fish"]],
     ["milk, eggs and soya", ["dairy", "egg", "soy"]],
   ])("reads %j as %j", (input, expected) => {
     expect(normalizeAllergens([input])).toEqual(expected);

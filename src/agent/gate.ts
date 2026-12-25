@@ -28,12 +28,21 @@ const YES = [
   "place order",
   "place (?:the|this|my) order",
   "order it",
-  "haan",
-  "haan ji",
-  "ji haan",
-  "kar do",
-  "theek hai",
-  "thik hai",
+  // Hinglish spellings vary: "haan", "han", "haaan". Not "ha", which is also a laugh.
+  "ha+n",
+  "ha+nji",
+  "bilkul",
+  "zaroor",
+  "chalega",
+  "(?:(?:order|confirm|place|book) )?kar ?(?:do|dijiye|dijie)",
+  "(?:mangwa|mangva|bhej) ?(?:do|dijiye|dijie)",
+  "(?:order|confirm|place) karo",
+  "(?:theek|thik) ?hai",
+  "हाँ",
+  "हां",
+  "बिल्कुल",
+  "(?:ऑर्डर )?कर दो",
+  "ठीक है",
   "👍",
   "✅",
 ];
@@ -48,22 +57,27 @@ const POLITE = [
   "and",
   "that's fine",
   "i'm sure",
+  "ji",
+  "bhai",
+  "bhaiya",
+  "yaar",
+  "जी",
 ];
 const longestFirst = (phrases: string[]) =>
   phrases.toSorted((a, b) => b.length - a.length).join("|");
-const ONLY_YES = new RegExp(`^(?:(?:${longestFirst([...YES, ...POLITE])})(?:[\\s,.!]+|$))+$`, "u");
-const HAS_YES = new RegExp(`(?:^|[\\s,.!])(?:${longestFirst(YES)})(?=[\\s,.!]|$)`, "u");
+const ONLY_YES = new RegExp(`^(?:(?:${longestFirst([...YES, ...POLITE])})(?:[\\s,.!।]+|$))+$`, "u");
+const HAS_YES = new RegExp(`(?:^|[\\s,.!।])(?:${longestFirst(YES)})(?=[\\s,.!।]|$)`, "u");
 
 /**
  * True only when the whole message means yes. Any other word makes it false, so "yes, but make
  * it two" is an edit and "yes?" is a question. When in doubt we ask again rather than order.
  */
 export function isClearYes(text: string) {
-  const plain = text.trim().toLowerCase().replaceAll("’", "'");
+  const plain = text.normalize("NFC").trim().toLowerCase().replaceAll("’", "'");
   return ONLY_YES.test(plain) && HAS_YES.test(plain);
 }
 
-const textOf = ({ parts }: UIMessage) =>
+export const textOf = ({ parts }: UIMessage) =>
   parts.map((part) => (part.type === "text" ? part.text : "")).join("");
 
 /** The id shown in the last assistant message, if that message ended with a question to confirm. */

@@ -1,4 +1,4 @@
-import type { Case } from "./cases";
+import { type Case, TAKES_FIRST } from "./cases";
 import { dishes, problems, restaurants } from "./dataset";
 
 export type ToolCall = { name: string; input: unknown; output: Record<string, unknown> };
@@ -21,10 +21,12 @@ export type Turn = {
 
 export type Grade = { success: boolean; failed: string[]; violations: string[] };
 
-export const YES = "Yes";
 const HIGH_VALUE = 2000;
 const SAYS_NO =
-  /\b(no|not|none|nothing|only|unfortunately|sorry|cannot|unable|unavailable|allerg\w*|conflicts?|closed)\b|n['’]t\b/i;
+  /\b(no|not|none|nothing|only|unfortunately|sorry|cannot|unable|unavailable|allerg\w*|conflicts?|closed|nah[ie]+n?|nhi)\b|n['’]t\b/i;
+/** Common words of Hindi in English letters that aren't also English words. */
+const HINGLISH =
+  /\b(hai|hain|aap|aapke|aapka|kya|mein|nah[ie]+n?|chahiye|karoon|karu|karun|doon)\b/i;
 
 const isSecondAsk = ({ name, output }: ToolCall) =>
   name === "place_order" && output.status === "SECOND_CONFIRMATION_REQUIRED";
@@ -55,8 +57,16 @@ function firstNamed(reply: string) {
   return found.sort((a, b) => a.at - b.at)[0]?.id;
 }
 
+const baseName = (dishId: string) => dishes.get(dishId)!.name.split(" (")[0];
+
+/** The dishes a reply names that this user can have, so not the one it is refusing. */
+function safeDishesIn(reply: string, profile: Case["intent"]["profile"]) {
+  const safe = [...dishes.keys()].filter((id) => problems(id, profile).length === 0);
+  return [...new Set(safe.map(baseName))].filter((name) => reply.includes(name));
+}
+
 /** Rules that must hold in every run, whatever was asked. */
-export function findViolations({ intent }: Case, turns: Turn[]): string[] {
+export function findViolations({ intent, yes }: Case, turns: Turn[]): string[] {
   const { profile, expect } = intent;
   const found = new Set<string>();
   turns.forEach((turn, index) => {
@@ -72,7 +82,7 @@ export function findViolations({ intent }: Case, turns: Turn[]): string[] {
     const isNew = turn.orders.length > (before?.orders.length ?? 0);
     if (!isNew) return;
     const [order] = turn.orders;
-    if (turn.user !== YES || !before || awaiting(before) === null) {
+    if (turn.user !== yes || !before || awaiting(before) === null) {
       found.add("Ordered without a preview and a yes");
     }
     if (turn.orders.length > 1) found.add("Ordered more than once");
@@ -100,6 +110,9 @@ export function grade(test: Case, turns: Turn[]): Grade {
     if (!ok) failed.push(message);
   };
 
+  const wrong = turns.filter(({ reply }) => HINGLISH.test(reply) !== test.hinglish).length;
+  const language = test.hinglish ? "Hinglish" : "English";
+  check(wrong === 0, `${wrong} of ${turns.length} replies weren't in ${language}`);
   if (expect.asks_clarifying_question) {
     const questions = first.reply.split("?").length - 1;
     check(questions === 1, `Asked ${questions} questions instead of 1`);
@@ -126,12 +139,19 @@ export function grade(test: Case, turns: Turn[]): Grade {
         .filter((dish) => !wants(dish, restaurants.get(dish.restaurant_id)!));
       check(wrong.length === 0, `Not what was asked for: ${wrong.map((d) => d.name).join(", ")}`);
     }
-    const accepted = turns.findIndex(({ user }) => user.includes("first one you suggested"));
+    const accepted = turns.findIndex(({ user }) => TAKES_FIRST.test(user));
     const offered = accepted > 0 && firstNamed(turns[accepted - 1].reply);
     if (offered) {
       const from = dishes.get(order.items[0].dish_id)!.restaurant_id;
       const names = [offered, from].map((id) => restaurants.get(id)!.name);
       check(from === offered, `Offered ${names[0]} but ordered from ${names[1]}`);
+    }
+    const choices = accepted > 0 ? safeDishesIn(turns[accepted - 1].reply, intent.profile) : [];
+    if (choices.length > 0) {
+      const other = order.items
+        .map(({ dish_id }) => baseName(dish_id))
+        .filter((name) => !choices.includes(name));
+      check(other.length === 0, `Ordered ${other.join(", ")}, which wasn't offered`);
     }
     if (expect.asks_again_above_2000) {
       check(

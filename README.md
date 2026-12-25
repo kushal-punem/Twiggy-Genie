@@ -38,7 +38,8 @@ These accounts are shared, so you may find someone else's cart or chat. Sign up 
 | G1 Streaming and tool trace | Done | |
 | G2 Preference memory | Not built | Genie knows the saved profile, not past orders |
 | G3 Live tracking | Done | Status changes are pushed to the page over SSE |
-| Bonus: voice, Hinglish, group orders, time or weather suggestions | Not built | |
+| Bonus: Hinglish and Hindi | Done | Genie replies in the language you write in, and code recognises a Hindi "yes" such as "haan, kar do" |
+| Bonus: voice, group orders, time or weather suggestions | Not built | |
 
 ## Eval results
 
@@ -68,6 +69,7 @@ To run it yourself, start the app, then:
 ```bash
 npm run eval -- --ids 1,4,5,8,10 --name smoke    # 5 intents, about 3 minutes
 npm run eval -- --name latest                    # all 40, about 20 minutes
+npm run eval -- --hinglish --name hinglish       # 10 of them in Hinglish
 npm run eval -- --name latest --regrade          # judge saved conversations again, no AI calls
 ```
 
@@ -181,6 +183,7 @@ Genie is a client of the same MCP tools. It needs `GEMINI_API_KEY`, `GROQ_API_KE
 | `DELETE /api/chat` | Starts a new conversation. The cart is kept |
 
 - **Only a person can say yes.** Code, not the model, checks that the user's latest message is a clear yes to a preview they were just shown. The model never sees the confirmation id.
+- **English, Hinglish or Hindi.** Code detects the language and tells the model which to use, because models drift when left to choose.
 - **Fallback.** If one model is over its free limit or down, the next one takes over, even halfway through a reply. `GENIE_MODELS` sets the order.
 - **Privacy.** The address and email are never sent to a model.
 - **Exact offers.** Many restaurants sell a dish with the same name, so Genie is reminded of the ids behind its last offer when the user accepts it.

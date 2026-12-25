@@ -1,19 +1,22 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { ACCEPT, type Case, toCase } from "./cases";
+import { type Case, toCase } from "./cases";
 import { intents } from "./dataset";
-import { awaiting, grade, type Order, type ToolCall, type Turn, YES } from "./grade";
+import { awaiting, grade, type Order, type ToolCall, type Turn } from "./grade";
+import { HINGLISH } from "./hinglish";
 import { type Result, summarise, toMarkdown } from "./report";
 
 /**
  * Sends the sample requests through the deployed app exactly as a user would, over HTTP.
  *   npm run eval -- --ids 1,4,5 --name smoke
+ * With --hinglish the user speaks Hinglish, for the intents that have a script.
  * With --regrade it judges the saved conversations again, and only repeats the given ids.
  */
 const { values: options } = parseArgs({
   options: {
     ids: { type: "string" },
     name: { type: "string", default: "latest" },
+    hinglish: { type: "boolean", default: false },
     regrade: { type: "boolean", default: false },
     url: { type: "string", default: "http://localhost:3000" },
   },
@@ -94,17 +97,18 @@ async function say(token: string, user: string): Promise<Turn> {
 }
 
 /** The scripted user: says yes to a fitting preview, and otherwise gives one prepared answer. */
-function nextMessage({ intent, answer }: Case, turns: Turn[]): string | null {
+function nextMessage(test: Case, turns: Turn[]): string | null {
+  const { intent, answer, accept } = test;
   const last = turns.at(-1);
   if (!last) return intent.text;
   if (last.orders.length > 0 || turns.length >= MAX_TURNS) return null;
   const total = awaiting(last);
   const limit = intent.expect.max_total ?? Infinity;
-  if (total !== null) return total <= limit ? YES : `No, that is more than ₹${limit}.`;
+  if (total !== null) return total <= limit ? test.yes : test.tooMuch;
   const said = turns.map(({ user }) => user);
   if (!said.includes(answer)) return answer;
   // Someone who turned the offer down is done. Anyone else takes what is offered instead.
-  return limit < Infinity || said.includes(ACCEPT) ? null : ACCEPT;
+  return limit < Infinity || said.includes(accept) ? null : accept;
 }
 
 async function runCase(test: Case): Promise<Result> {
@@ -136,7 +140,10 @@ async function main() {
     ? (JSON.parse(readFileSync(`${file}.json`, "utf8")) as { url: string; results: Result[] })
     : null;
   const old = new Map(saved?.results.map(({ test, turns }) => [test.intent.id, turns]));
-  const tests = intents.filter(({ id }) => old.has(id) || !ids || ids.includes(id)).map(toCase);
+  const tests = intents
+    .filter(({ id }) => old.has(id) || (ids ? ids.includes(id) : !saved))
+    .filter(({ id }) => !options.hinglish || HINGLISH[id])
+    .map((intent) => toCase(intent, options.hinglish ? HINGLISH[intent.id] : undefined));
   const date = new Date().toISOString().slice(0, 10);
   const results: Result[] = [];
   mkdirSync("evals/results", { recursive: true });
