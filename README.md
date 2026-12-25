@@ -188,7 +188,7 @@ Genie is a client of the same MCP tools. It needs `GEMINI_API_KEY`, `GROQ_API_KE
 
 - **Only a person can say yes.** Code, not the model, checks that the user's latest message is a clear yes to a preview they were just shown. The model never sees the confirmation id.
 - **English, Hinglish or Hindi.** Code detects the language and tells the model which to use, because models drift when left to choose.
-- **Fallback.** If one model is over its free limit or down, the next one takes over, even halfway through a reply. `GENIE_MODELS` sets the order.
+- **Fallback.** If one model is over its free limit or down, the next one takes over, also between the steps of one reply. If a model fails in the middle of a sentence, Genie says so and the cart is kept. `GENIE_MODELS` sets the order.
 - **Privacy.** The address and email are never sent to a model.
 - **Exact offers.** Many restaurants sell a dish with the same name, so Genie is reminded of the ids behind its last offer when the user accepts it.
 
