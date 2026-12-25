@@ -29,6 +29,15 @@ async function turn(userId: string, text: string, ...moves: Move[]) {
   return { body: await response.text(), model };
 }
 
+describe("tools asked for together", () => {
+  it("run in order, so a preview sees the dish just added", async () => {
+    const user = await newUser(db);
+    await turn(user, "a dosa", [ADD, PREVIEW], "Shall I?");
+    await turn(user, "yes", [PLACE], "Placed.");
+    expect(await orderCount(user)).toBe(1);
+  });
+});
+
 describe("the turn gate against a rogue model", () => {
   it("places nothing when the model orders without being asked", async () => {
     const user = await newUser(db);

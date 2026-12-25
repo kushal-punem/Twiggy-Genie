@@ -63,9 +63,16 @@ export function isClearYes(text: string) {
   return ONLY_YES.test(plain) && HAS_YES.test(plain);
 }
 
+const textOf = ({ parts }: UIMessage) =>
+  parts.map((part) => (part.type === "text" ? part.text : "")).join("");
+
 /** The id shown in the last assistant message, if that message ended with a question to confirm. */
 export function pendingConfirmation(history: UIMessage[]): string | null {
-  const last = history.findLast((message) => message.role === "assistant");
+  const lastIndex = history.findLastIndex((message) => message.role === "assistant");
+  // Genie never answered these, for example because every model was down. If one asked for a
+  // change, a later yes means the changed order, not the old preview. A repeated yes is fine.
+  if (!history.slice(lastIndex + 1).every((message) => isClearYes(textOf(message)))) return null;
+  const last = history[lastIndex];
   let id: string | null = null;
   for (const part of last?.parts ?? []) {
     if (!isToolUIPart(part) || part.state !== "output-available") continue;

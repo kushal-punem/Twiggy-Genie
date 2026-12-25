@@ -41,6 +41,14 @@ export async function genieTools(userId: string, approvedId: string | null): Pro
     };
   };
 
+  // Models often ask for "add" and "preview" together. Run at once, the preview could miss the dish.
+  let queue: Promise<unknown> = Promise.resolve();
+  const inOrder = <T>(run: () => Promise<T>): Promise<T> => {
+    const result = queue.then(run);
+    queue = result.catch(() => {});
+    return result;
+  };
+
   return Object.fromEntries(
     tools.map(({ name, description, inputSchema }) => {
       const isPlace = name === "place_order";
@@ -51,7 +59,7 @@ export async function genieTools(userId: string, approvedId: string | null): Pro
           inputSchema: jsonSchema<Json>(
             isPlace ? { type: "object", properties: {} } : (inputSchema as Json),
           ),
-          execute: (input) => (isPlace ? placeOrder() : call(name, input)),
+          execute: (input) => inOrder(() => (isPlace ? placeOrder() : call(name, input))),
           toModelOutput: ({ output }) => ({
             type: "json",
             value: forModel(name, output as Json) as never,

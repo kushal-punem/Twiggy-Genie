@@ -2,7 +2,7 @@
 
 Order food by chat, from our own web app or any MCP-capable assistant. The AI model suggests; code decides what is allowed.
 
-> Status: in development. The project setup, database, core safety rules, accounts, the Commerce API, the MCP server and the Genie agent are in place so far. The chat page comes next.
+> Status: in development. The project setup, database, core safety rules, accounts, the Commerce API, the MCP server, the Genie agent and the web app are in place so far. The evals come next.
 >
 > Live: https://twiggy-genie-seven-omega.vercel.app
 
@@ -22,9 +22,18 @@ npm run db:seed              # 120 restaurants, 3,000 dishes; safe to run again
 npm run dev
 ```
 
-Open http://localhost:3000. `GET /api/health` reports whether the app and database are up.
+Open http://localhost:3000 and create an account. `GET /api/health` reports whether the app and database are up.
 
 After changing `src/db/schema.ts`, run `npm run db:generate` and commit the new migration.
+
+## The web app
+
+- **Chat:** every tool Genie uses is shown in plain words. Open a step to see its input and the dishes it found.
+- **Ordering:** the preview shows the dishes, total and address straight from the server. Press the button or type "yes" to order.
+- **Cart:** follows the chat step by step, and you can change quantities in it directly.
+- **Tracking:** each order's status is pushed to the page as it changes, including orders placed from other apps. Set `ORDER_SPEED=10` to make a 30-minute delivery take 3 minutes.
+
+The design uses the colours, type and shapes of Google's Material 3 Design Kit for Figma, and its layout follows the kit's messaging example. An outlined bill is a draft that orders nothing, and a filled one is a placed order.
 
 ## Get a test token
 
@@ -89,6 +98,7 @@ Every call needs a token, or the session cookie set by logging in. The user alwa
 | `POST /api/orders/preview` | Checks every rule and returns a `confirmation_id`, valid for 10 minutes |
 | `POST /api/orders` | `{"confirmation_id"}`. Returns 201 with the order, or 200 with a question and a new id if a second confirmation is needed |
 | `GET /api/orders` | Your orders, newest first (`limit`, `offset`) |
+| `GET /api/orders/events` | Your 10 latest orders as server-sent events, on every change, until none is on its way |
 | `GET /api/orders/{id}` | Status, timeline and remaining time |
 | `POST /api/orders/{id}/cancel` | Works until preparation starts |
 

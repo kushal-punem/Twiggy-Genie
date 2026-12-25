@@ -67,7 +67,14 @@ describe("approvedConfirmation", () => {
   });
 
   it("still counts the yes when the last attempt got no reply at all", () => {
-    expect(approvedConfirmation([preview, say("user")], "yes")).toBe("cnf_1");
+    const yes = say("user", { type: "text", text: "Yes" });
+    expect(approvedConfirmation([preview, yes], "yes")).toBe("cnf_1");
+  });
+
+  it("does not order the old preview when a requested change got no reply", () => {
+    const change = say("user", { type: "text", text: "make it two" });
+    expect(approvedConfirmation([preview, change], "yes")).toBeNull();
+    expect(approvedConfirmation([preview, say("user")], "yes")).toBeNull();
   });
 
   it("uses the second id after a second question, and none after a finished order", () => {
