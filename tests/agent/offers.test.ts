@@ -55,6 +55,20 @@ describe("lastOffers", () => {
     ]);
   });
 
+  it("finds the dish when the reply names no restaurant", () => {
+    const results = {
+      restaurants: [
+        place("R018", "Masala Junction 18", dish("D1", "Masala Dosa"), dish("D2", "Rogan Josh")),
+        place("R020", "Curry Co 20", dish("D3", "Chettinad Chicken (Large)")),
+      ],
+    };
+    const reply = said("Chettinad Chicken ya Rogan Josh?", "tool-search_restaurants", results);
+    expect(ids([reply])).toEqual([
+      ["R020", "D3"],
+      ["R018", "D2"],
+    ]);
+  });
+
   it("never lists a menu dish that is unsafe for the user", () => {
     const dishes = [
       { ...dish("D1", "Egg Roll"), allowed: false },

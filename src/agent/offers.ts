@@ -10,6 +10,7 @@ type Output = {
 };
 
 const MAX_DISHES = 3;
+const MAX_RESTAURANTS = 5;
 
 /** Every restaurant the tools returned with dishes, with the newest result for each. */
 function seenRestaurants(history: UIMessage[]) {
@@ -29,22 +30,42 @@ function seenRestaurants(history: UIMessage[]) {
   return [...seen.values()];
 }
 
+const baseName = ({ name }: Dish) => name.split(" (")[0];
+
+/** Where the reply names the dish. Dishes it doesn't name keep their order at the end. */
+const place = (reply: string, dish: Dish) => {
+  const at = reply.indexOf(baseName(dish));
+  return at < 0 ? reply.length : at;
+};
+
 /**
- * The restaurants Genie's last reply named, in that order, with the ids of the dishes it meant.
- * Many restaurants sell a dish of the same name, so the words alone don't say which was offered.
+ * What Genie's last reply offered, in that order, with the ids of the dishes it meant. Many
+ * restaurants sell a dish of the same name, so the words alone don't say which was offered. If
+ * the reply named only dishes, these are the restaurants the tools returned them from.
  */
 export function lastOffers(history: UIMessage[]): Restaurant[] {
   const last = history.at(-1);
   if (last?.role !== "assistant") return [];
   const reply = last.parts.map((part) => (part.type === "text" ? part.text : "")).join(" ");
-  // "Dosa Point 3" is not named by "Dosa Point 35".
-  const position = ({ name }: Restaurant) => reply.search(new RegExp(`${name}(?!\\d)`));
-  return seenRestaurants(history)
-    .filter((restaurant) => position(restaurant) >= 0)
-    .sort((a, b) => position(a) - position(b))
-    .map((restaurant) => {
-      const named = restaurant.dishes.filter(({ name }) => reply.includes(name.split(" (")[0]));
-      const dishes = (named.length > 0 ? named : restaurant.dishes).slice(0, MAX_DISHES);
-      return { id: restaurant.id, name: restaurant.name, dishes };
-    });
+  const seen = seenRestaurants(history).map((restaurant) => {
+    const named = restaurant.dishes.filter((dish) => reply.includes(baseName(dish)));
+    return {
+      restaurant,
+      named,
+      // "Dosa Point 3" is not named by "Dosa Point 35".
+      at: reply.search(new RegExp(`${restaurant.name}(?!\\d)`)),
+      dishAt: Math.min(...named.map((dish) => place(reply, dish))),
+    };
+  });
+  const byName = seen.filter(({ at }) => at >= 0).sort((a, b) => a.at - b.at);
+  const byDish = seen.filter(({ named }) => named.length > 0).sort((a, b) => a.dishAt - b.dishAt);
+  return (byName.length > 0 ? byName : byDish.slice(0, MAX_RESTAURANTS)).map(
+    ({ restaurant: { id, name, dishes }, named }) => ({
+      id,
+      name,
+      dishes: (named.length > 0 ? named : dishes)
+        .toSorted((a, b) => place(reply, a) - place(reply, b))
+        .slice(0, MAX_DISHES),
+    }),
+  );
 }
