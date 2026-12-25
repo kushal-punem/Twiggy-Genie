@@ -29,7 +29,13 @@ const APOLOGY =
   "I can't reach my AI models right now, so I haven't done anything more. Your cart is saved. Please try again in a minute.";
 
 /** What a reply took, for the eval report. */
-export type GenieMetadata = { models: string[]; steps: number; tokens: number; ms: number };
+export type GenieMetadata = {
+  models: string[];
+  steps: number;
+  inputTokens: number;
+  outputTokens: number;
+  ms: number;
+};
 export type GenieMessage = UIMessage<GenieMetadata>;
 
 export async function loadChat(db: Db, userId: string, limit = SHOWN_HISTORY) {
@@ -132,7 +138,8 @@ export async function chat(db: Db, userId: string, text: string, models?: Model[
         if (part.type === "finish-step") steps += 1;
         if (part.type !== "finish") return undefined;
         const ms = Math.round(performance.now() - started);
-        return { models: [...used], steps, tokens: part.totalUsage.totalTokens ?? 0, ms };
+        const { inputTokens = 0, outputTokens = 0 } = part.totalUsage;
+        return { models: [...used], steps, inputTokens, outputTokens, ms };
       },
       onEnd: async ({ responseMessage }) => {
         const parts = responseMessage.parts.filter(
