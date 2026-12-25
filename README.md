@@ -66,6 +66,8 @@ Answers vary from run to run, so expect a few points either way. A run in betwee
 
 **One failure and its fix.** For "egg fried rice" with an egg allergy, Genie offered Schezwan Fried Rice from Royal Point 3. The user agreed, and Genie added the same-named dish from Coastal Corner 75. It only remembered its own words, and several restaurants sell that dish. Code now hands the model the exact restaurant and dish ids it last offered. A Hinglish run then showed a gap in that fix: Genie offered the Regular size for ₹184 and added the Combo for ₹277, because the code ignored sizes. It now keeps to the size that was offered.
 
+**One change came after the final run.** Genie sometimes searched for "teekha" (spicy) or "meetha" (sweet) as if it were a dish name. The search now reads such words as a spice level or the Desserts cuisine. We repeated only Hinglish intents 1 and 13 after it, and both passed.
+
 To run it yourself, start the app, then:
 
 ```bash

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countMatches, searchWords } from "@/domain/text-match";
+import { countMatches, readTaste, searchWords } from "@/domain/text-match";
 
 describe("searchWords", () => {
   it.each([
@@ -7,9 +7,25 @@ describe("searchWords", () => {
     ["paneer biryanis", ["paneer", "biryani"]],
     ["some food please", []],
     ["dishes", []],
+    ["mujhe kuch accha khana chahiye", []],
     ["Dosa Junction 7", ["dosa", "junction", "7"]],
   ])("reads %j as %j", (query, expected) => {
     expect(searchWords(query)).toEqual(expected);
+  });
+});
+
+describe("readTaste", () => {
+  it.each([
+    ["teekha", "", true],
+    ["Spicy paneer", "paneer", true],
+    ["तीखा", "", true],
+    ["kuch meetha", "kuch dessert", false],
+    ["less spicy", "less spicy", false],
+    ["teekha nahi", "teekha nahi", false],
+    ["Spice House 7", "Spice House 7", false],
+    ["Sweet Corner 85", "Sweet Corner 85", false],
+  ])("reads %j as %j", (query, rest, spicy) => {
+    expect(readTaste(query)).toEqual({ query: rest, spicy });
   });
 });
 

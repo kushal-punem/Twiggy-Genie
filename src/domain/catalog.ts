@@ -8,7 +8,7 @@ import { DomainError } from "./errors";
 import { travelMinutes } from "./eta";
 import { checkDish, narrowNeeds, type DietaryNeeds } from "./guardrails";
 import { formatRupees } from "./money";
-import { countMatches, searchWords } from "./text-match";
+import { countMatches, readTaste, searchWords } from "./text-match";
 
 type Profile = typeof profiles.$inferSelect;
 
@@ -171,7 +171,21 @@ function groupByRestaurant(matches: Match[]) {
   });
 }
 
-export async function searchRestaurants(db: Db, userId: string, input: SearchInput) {
+const SPICY_LEVEL = 3;
+
+/** Turns "teekha" or "spicy" in the query into the spice filter, unless the caller asked for mild. */
+function withTaste(input: SearchInput): SearchInput {
+  if (input.query === undefined || (input.max_spice ?? 5) < SPICY_LEVEL) return input;
+  const { query, spicy } = readTaste(input.query);
+  return {
+    ...input,
+    query: query || undefined,
+    min_spice: input.min_spice ?? (spicy ? SPICY_LEVEL : undefined),
+  };
+}
+
+export async function searchRestaurants(db: Db, userId: string, given: SearchInput) {
+  const input = withTaste(given);
   const profile = await loadProfile(db, userId);
   const needs = narrowNeeds(profile, { diet: input.diet, allergens: input.exclude_allergens });
   const { safe, unsafeCount } = await findDishes(db, profile, needs, input);

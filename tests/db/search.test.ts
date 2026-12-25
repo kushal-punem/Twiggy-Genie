@@ -29,6 +29,20 @@ function randomFrom(seed: number) {
 }
 
 describe("searchRestaurants", () => {
+  it("reads taste words as filters, not as dish names", async () => {
+    const user = await newUser(db, { city: "Bengaluru", diet: "veg" });
+    const spicy = await search(user, { max_price: 300, min_spice: 3 });
+    expect(spicy.total_restaurants).toBeGreaterThan(0);
+    for (const query of ["teekha", "spicy", "kuch teekha"]) {
+      expect(await search(user, { query, max_price: 300 })).toEqual(spicy);
+    }
+    const dessert = await search(user, { cuisine: "dessert" });
+    expect(dessert.total_restaurants).toBeGreaterThan(0);
+    expect(await search(user, { query: "meetha" })).toEqual(dessert);
+    const mild = await search(user, { query: "spicy", max_spice: 1 });
+    expect(mild.blocked_by).toContain("query");
+  });
+
   it("agrees with a separate filter over the raw dataset, for 60 random searches", async () => {
     const random = randomFrom(20261224);
     const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)];
