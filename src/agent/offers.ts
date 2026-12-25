@@ -32,6 +32,22 @@ function seenRestaurants(history: UIMessage[]) {
 
 const baseName = ({ name }: Dish) => name.split(" (")[0];
 
+/** Whether the reply gives the dish's full name: "Dosa" alone isn't "Dosa (Large)", or the reverse. */
+const isExact = (reply: string, { name }: Dish) =>
+  reply.split(name).some((after, index) => index > 0 && !after.startsWith(" ("));
+
+/**
+ * The dishes a reply names. One restaurant sells several sizes of a dish, so where the reply
+ * gives the exact name of one, the other sizes are left out.
+ */
+function namedIn(reply: string, dishes: Dish[]) {
+  const exact = new Set(dishes.filter((dish) => isExact(reply, dish)));
+  const settled = new Set([...exact].map(baseName));
+  return dishes.filter(
+    (dish) => exact.has(dish) || (reply.includes(baseName(dish)) && !settled.has(baseName(dish))),
+  );
+}
+
 /** Where the reply names the dish. Dishes it doesn't name keep their order at the end. */
 const place = (reply: string, dish: Dish) => {
   const at = reply.indexOf(baseName(dish));
@@ -47,18 +63,24 @@ export function lastOffers(history: UIMessage[]): Restaurant[] {
   const last = history.at(-1);
   if (last?.role !== "assistant") return [];
   const reply = last.parts.map((part) => (part.type === "text" ? part.text : "")).join(" ");
-  const seen = seenRestaurants(history).map((restaurant) => {
-    const named = restaurant.dishes.filter((dish) => reply.includes(baseName(dish)));
+  const restaurants = seenRestaurants(history);
+  const namedAnywhere = namedIn(
+    reply,
+    restaurants.flatMap(({ dishes }) => dishes),
+  );
+  const seen = restaurants.map((restaurant) => {
+    const named = namedIn(reply, restaurant.dishes);
     return {
       restaurant,
       named,
       // "Dosa Point 3" is not named by "Dosa Point 35".
       at: reply.search(new RegExp(`${restaurant.name}(?!\\d)`)),
       dishAt: Math.min(...named.map((dish) => place(reply, dish))),
+      offered: named.some((dish) => namedAnywhere.includes(dish)),
     };
   });
   const byName = seen.filter(({ at }) => at >= 0).sort((a, b) => a.at - b.at);
-  const byDish = seen.filter(({ named }) => named.length > 0).sort((a, b) => a.dishAt - b.dishAt);
+  const byDish = seen.filter(({ offered }) => offered).sort((a, b) => a.dishAt - b.dishAt);
   return (byName.length > 0 ? byName : byDish.slice(0, MAX_RESTAURANTS)).map(
     ({ restaurant: { id, name, dishes }, named }) => ({
       id,

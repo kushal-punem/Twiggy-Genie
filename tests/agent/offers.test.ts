@@ -69,6 +69,24 @@ describe("lastOffers", () => {
     ]);
   });
 
+  it("keeps to the size that was offered", () => {
+    const sizes = (prefix: string) => [
+      dish(`${prefix}1`, "Schezwan Fried Rice (Combo)"),
+      dish(`${prefix}2`, "Schezwan Fried Rice (Regular)"),
+      dish(`${prefix}3`, "Schezwan Fried Rice"),
+    ];
+    const results = {
+      restaurants: [
+        place("R075", "Coastal Corner 75", dish("C1", "Schezwan Fried Rice (Combo)")),
+        place("R003", "Royal Point 3", ...sizes("D")),
+      ],
+    };
+    const offer = (text: string) => ids([said(text, "tool-search_restaurants", results)]);
+    expect(offer("Royal Point 3 se Schezwan Fried Rice (Regular)?")).toEqual([["R003", "D2"]]);
+    expect(offer("Schezwan Fried Rice from Royal Point 3?")).toEqual([["R003", "D3"]]);
+    expect(offer("Schezwan Fried Rice (Regular)?")).toEqual([["R003", "D2"]]);
+  });
+
   it("never lists a menu dish that is unsafe for the user", () => {
     const dishes = [
       { ...dish("D1", "Egg Roll"), allowed: false },
