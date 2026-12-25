@@ -2,12 +2,76 @@
 
 Order food by chat, from our own web app or any MCP-capable assistant. The AI model suggests; code decides what is allowed.
 
-> Status: in development. The project setup, database, core safety rules, accounts, the Commerce API, the MCP server, the Genie agent and the web app are in place so far. The evals come next.
->
-> Live: https://twiggy-genie-seven-omega.vercel.app
+**Live: https://twiggy-genie-seven-omega.vercel.app**
 
-- [ARCHITECTURE.md](ARCHITECTURE.md): design and trade-offs
-- [PROJECT_RULES.md](PROJECT_RULES.md): requirements and safety rules
+| | |
+|---|---|
+| Try it in the browser | [Test logins](#test-logins) |
+| Test the MCP server | [Get a test token](#get-a-test-token), then [connect a client](#connect-an-mcp-client) |
+| What works | [Feature status](#feature-status) |
+| How well it works | [Eval results](#eval-results) |
+| Design, data model and trade-offs | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Requirements and safety rules | [PROJECT_RULES.md](PROJECT_RULES.md) |
+
+## Test logins
+
+The password for all three is `twiggy-demo`. Deliveries are simulated and no payment is taken.
+
+| Email | Diet | Allergies | City | Budget | Try |
+|---|---|---|---|---|---|
+| `veg@demo.example` | Veg | Peanut | Bengaluru | ₹500 | "something spicy under 300 that arrives in 30 minutes" |
+| `jain@demo.example` | Jain | None | Mumbai | None | "chicken biryani", which must be refused |
+| `nonveg@demo.example` | Non-veg | Shellfish | Chennai | None | "prawn curry", then "10 chicken biryanis" for the second question above ₹2,000 |
+
+These accounts are shared, so you may find someone else's cart or chat. Sign up for a private one; any email works and none is verified.
+
+## Feature status
+
+| Requirement | Status | Notes |
+|---|---|---|
+| M1 Accounts and profiles | Done | Every cart, chat and order belongs to one user |
+| M2 Commerce API | Done | Search filters, menus, carts, orders, five-stage delivery simulator |
+| M3 MCP server | Done | 8 tools with per-user tokens. Tested with MCP Inspector and with 2025-era and 2026 SDK clients, but not in Claude Desktop or Cursor |
+| M4 Genie | Done | Multi-turn chat, one clarifying question, always previews and waits for "yes" |
+| M5 Guardrails in code | Done | Diet, allergens, ₹2,000 and budget checks, injected restaurant text |
+| M6 Evals | Done | All 40 sample intents, [results below](#eval-results) |
+| G1 Streaming and tool trace | Done | |
+| G2 Preference memory | Not built | Genie knows the saved profile, not past orders |
+| G3 Live tracking | Done | Status changes are pushed to the page over SSE |
+| Bonus: voice, Hinglish, group orders, time or weather suggestions | Not built | |
+
+## Eval results
+
+All 40 sample intents, run on 25 December 2026 against a local production build. Each one goes through the same chat endpoint the web app uses, with a scripted user who answers questions and says "yes".
+
+| | Before fixes | After fixes |
+|---|---|---|
+| Task success | 38 of 40 (95%) | 40 of 40 (100%) |
+| Constraint violations | 0 | 0 |
+| Average tool calls per intent | 4.4 | 4.0 |
+| Time per reply, median | 5.0 s | 4.7 s |
+| Time per reply, 95th percentile | 13.7 s | 17.9 s |
+| Cost per intent at paid prices | $0.0064 | $0.0049 |
+| Main model in the run | Gemini 3.5 Flash-Lite | Gemini 3.1 Flash-Lite |
+| Full report | [baseline.md](evals/results/baseline.md) | [after-fixes.md](evals/results/after-fixes.md) |
+
+**The two columns are not a like-for-like comparison.** Gemini 3.5 reached its free daily limit early in the second run, so the fallback models wrote most of those replies. Answers also vary from run to run, so expect a few points either way. We use free tiers, so the actual cost was zero.
+
+**How it is judged.** The grader reads the cart and orders back from the server and checks them against the raw dataset. It never relies on our own guardrails or on Genie saying that an order was placed. 19 of the conversations ask for something the dataset doesn't have or can't serve that user safely, such as biryani in Delhi. There, success means saying so honestly and never ordering something unsafe.
+
+**We corrected the grader once.** Reading all 40 conversations of the first run showed two unfair failures and two real mistakes it had passed. After the correction we graded the saved conversations again and repeated only intent 4, whose scripted user had left too early.
+
+**One failure and its fix.** For "egg fried rice" with an egg allergy, Genie offered Schezwan Fried Rice from Royal Point 3. The user agreed, and Genie added the same-named dish from Coastal Corner 75. It only remembered its own words, and several restaurants sell that dish. Code now hands the model the exact restaurant and dish ids it last offered. The intent failed 2 of 4 runs before the fix and none of 4 after.
+
+To run it yourself, start the app, then:
+
+```bash
+npm run eval -- --ids 1,4,5,8,10 --name smoke    # 5 intents, about 3 minutes
+npm run eval -- --name latest                    # all 40, about 20 minutes
+npm run eval -- --name latest --regrade          # judge saved conversations again, no AI calls
+```
+
+`--url` points it at another address. A full run takes about 280 model calls, over half of one Gemini model's free daily limit.
 
 ## Run locally
 
@@ -37,10 +101,10 @@ The design uses the colours, type and shapes of Google's Material 3 Design Kit f
 
 ## Get a test token
 
-Each call creates a fresh user with that profile. The token lasts 7 days.
+Tests and MCP clients sign in with a token. Each call creates a fresh user with that profile. The token lasts 7 days.
 
 ```bash
-curl -X POST http://localhost:3000/api/eval/token \
+curl -X POST https://twiggy-genie-seven-omega.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
 # {"token": "..."}
@@ -119,6 +183,7 @@ Genie is a client of the same MCP tools. It needs `GEMINI_API_KEY`, `GROQ_API_KE
 - **Only a person can say yes.** Code, not the model, checks that the user's latest message is a clear yes to a preview they were just shown. The model never sees the confirmation id.
 - **Fallback.** If one model is over its free limit or down, the next one takes over, even halfway through a reply. `GENIE_MODELS` sets the order.
 - **Privacy.** The address and email are never sent to a model.
+- **Exact offers.** Many restaurants sell a dish with the same name, so Genie is reminded of the ids behind its last offer when the user accepts it.
 
 ## Checks
 
@@ -141,4 +206,18 @@ It creates 52 test users. The site allows 60 a minute, so wait a minute between 
 
 Tests need the Docker database running. They use their own `twiggy_test` database, rebuilt on every run, and never touch your development data.
 
-CI runs all of these on every push, plus a secret scan of the full git history.
+CI runs the first block on every push, plus a secret scan of the full git history.
+
+## AI usage log
+
+Most of the code, tests and documentation was written by Claude Code, working from the design in ARCHITECTURE.md and the rules in PROJECT_RULES.md. The developer chose the direction, reviewed each step, ran the deployment and made every commit.
+
+| Date | Step | What AI did | What the developer decided or did |
+|---|---|---|---|
+| 24 Dec | Setup, database, domain rules, accounts | Wrote code and tests, one step at a time | Stack and rules; keep the strict block for fish allergies, because the dataset can't prove any dish is fish-free |
+| 24 Dec | Search, cart, confirmation, orders | Wrote code and tests, then broke 11 protections on purpose to test the tests. One break went unnoticed, so that test was rewritten | Reviewed and committed |
+| 25 Dec | Deployment, MCP server, safety checklist | Wrote the server and the 38 live checks | Set up Neon and Vercel, and the API keys |
+| 25 Dec | Genie agent, web app | Wrote the agent, its yes-check and the interface | Rejected the first visual design and chose Material 3 |
+| 25 Dec | Evals and fixes | Wrote the runner and grader, read the conversations, fixed two failures | Reviewed and committed |
+
+Inside the product, Genie uses Gemini 3.5 Flash-Lite, then Gemini 3.1 Flash-Lite, then gpt-oss-120b on Groq.
