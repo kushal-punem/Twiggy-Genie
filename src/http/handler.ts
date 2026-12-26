@@ -22,6 +22,7 @@ const STATUS: Record<ErrorCode, number> = {
   CONFIRMATION_EXPIRED: 409,
   CONFIRMATION_USED: 409,
   NOT_CANCELLABLE: 409,
+  VOICE_UNAVAILABLE: 503,
 };
 
 const SESSION_COOKIE = "twiggy_session";

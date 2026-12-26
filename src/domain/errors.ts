@@ -15,7 +15,8 @@ export type ErrorCode =
   | "CONFIRMATION_INVALID"
   | "CONFIRMATION_EXPIRED"
   | "CONFIRMATION_USED"
-  | "NOT_CANCELLABLE";
+  | "NOT_CANCELLABLE"
+  | "VOICE_UNAVAILABLE";
 
 /** An expected failure that is safe to show the user, with what to do next. */
 export class DomainError extends Error {
