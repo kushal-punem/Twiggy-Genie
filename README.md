@@ -6,7 +6,7 @@ Order food by chat, from our own web app or any MCP-capable assistant. The AI mo
 
 | | |
 |---|---|
-| Try it in the browser | [Test logins](#test-logins) |
+| Try it in the browser | Press **Try the demo**, or use the [test logins](#test-logins) |
 | Test the MCP server | [Get a test token](#get-a-test-token), then [connect a client](#connect-an-mcp-client) |
 | What works | [Feature status](#feature-status) |
 | How well it works | [Eval results](#eval-results) |
@@ -15,7 +15,9 @@ Order food by chat, from our own web app or any MCP-capable assistant. The AI mo
 
 ## Test logins
 
-The password for all three, on the live link, is `twiggy-demo`. Deliveries are simulated and no payment is taken.
+**Quickest:** press **Try the demo** on the live link. It needs no login and gives you a private guest: vegetarian, allergic to peanuts, in Bengaluru, with a ₹500 budget.
+
+For other diets, use these accounts. The password for all three, on the live link, is `twiggy-demo`. Deliveries are simulated and no payment is taken.
 
 | Email | Diet | Allergies | City | Budget | Try |
 |---|---|---|---|---|---|
@@ -41,6 +43,8 @@ These accounts are shared, so you may find someone else's cart or chat. Sign up 
 | Bonus: Hinglish and Hindi | Done | Genie replies in the language you write in, and code recognises a Hindi "yes" such as "haan, kar do" |
 | Bonus: time-of-day suggestions | Done | Ask "what should I eat?" and Genie suggests dishes for the current meal in India, from South Indian at breakfast to Street Food in the evening. The start screen follows the time too |
 | Bonus: voice in and out | Done | Speak an order, or tap "Listen" on a reply. Gemini listens and Groq speaks, with the browser's own voice as backup. [How it works](#voice) |
+| Landing page and demo | Done | Explains the product, with two live checks to try: one crosses out dishes you can't eat, and one shows whether a reply counts as a yes |
+| Connect your own account to an assistant | Done | **Connect** in the web app gives a token for Claude Code and other MCP clients |
 | Bonus: group orders, weather suggestions | Not built | |
 
 ## Eval results
@@ -104,12 +108,15 @@ After changing `src/db/schema.ts`, run `npm run db:generate` and commit the new 
 
 ## The web app
 
+- **Landing page:** `/` explains the product. The diet checker and the reply box on it run the same code that guards real orders.
+- **Demo:** each visitor gets a new guest, so nobody sees anyone else's chat.
 - **Chat:** every tool Genie uses is shown in plain words. Open a step to see its input and the dishes it found.
 - **Ordering:** the preview shows the dishes, total and address straight from the server. Press the button or type "yes" to order.
 - **Cart:** follows the chat step by step, and you can change quantities in it directly.
 - **Tracking:** each order's status is pushed to the page as it changes, including orders placed from other apps. Set `ORDER_SPEED=10` to make a 30-minute delivery take 3 minutes.
+- **Connect an assistant:** gives a token for your own account. It is shown once and lasts 90 days. Making a new one or pressing Disconnect turns the old one off. An assistant's token can't be used to make or remove tokens.
 
-The design uses the colours, type and shapes of Google's Material 3 Design Kit for Figma, and its layout follows the kit's messaging example. An outlined bill is a draft that orders nothing, and a filled one is a placed order.
+The look comes from a meal served on a banana leaf: leaf green, turmeric yellow and rice white. The font is Anek, from an Indian type studio, because it has matching English and Hindi letters. The chat's layout and colour roles follow Google's Material 3. Pages are light by default, with a button for dark mode, and the animations are off for people who ask their device for less motion. An outlined bill is a draft that orders nothing, and a filled one is a placed order.
 
 ## Get a test token
 
@@ -126,7 +133,7 @@ Send it as `Authorization: Bearer <token>`. `allergens` and `budget` are optiona
 
 ## Connect an MCP client
 
-The MCP server is at `/mcp`, over Streamable HTTP. It works with 2025-era and 2026 clients, and every request needs a bearer token, such as a test token from above.
+The MCP server is at `/mcp`, over Streamable HTTP. It works with 2025-era and 2026 clients, and every request needs a bearer token: a test token from above, or one for your own account from **Connect** in the web app.
 
 With [MCP Inspector](https://github.com/modelcontextprotocol/inspector):
 
@@ -272,5 +279,6 @@ Claude Code then wrote most of the code, tests and remaining documentation from 
 | 26 Dec | Time-of-day suggestions | Wrote the feature and tests, and fixed the biryani mistake found in a trial run | Chose the feature |
 | 26 Dec | Voice in and out | Compared the options, wrote the feature and tests, and tried each failure in a real browser | Tested it by speaking, found that Whisper garbled Hinglish, and chose Gemini with the browser as backup |
 | 26 Dec | Evals after voice | Ran all 40 intents and the Hinglish set again, read the conversations, and fixed the vague Hinglish request | Asked for the runs and approved the fix |
+| 27 Dec | Landing page, new look, demo and assistant tokens | Proposed the plan, then wrote the design, code and tests, and checked every path in a real browser | Asked for a landing page that explains the product, approved the plan, and asked for animations |
 
 Inside the product, Genie uses Gemini 3.5 Flash-Lite, then Gemini 3.1 Flash-Lite, then gpt-oss-120b on Groq.

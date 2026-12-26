@@ -4,7 +4,7 @@ Twiggy Genie lets a user order food by chat, either in our own web app (Genie) o
 
 **Main idea:** the AI model suggests, and code decides what is allowed. Every safety rule lives in one domain layer that no entry point can bypass.
 
-> Status: built and live, 26 December 2026. See the [README](README.md) for setup, feature status and eval results.
+> Status: built and live, 27 December 2026. See the [README](README.md) for setup, feature status and eval results.
 
 ## 1. High-level design
 
@@ -230,6 +230,7 @@ A separate `rate_limits` table counts calls per minute. It has no link to users 
 |---|---|
 | `carts.version` and `profiles.version` go up on every change, and a confirmation stores both | Ordering something other than what was previewed, for example after a new allergy is saved |
 | `orders.confirmation_id` is unique | Two orders from one "yes", even if two requests arrive together |
+| Assistant tokens are made only in the web app, one per user, and can be turned off there | A leaked token being used to make more, or working forever |
 | Tokens and confirmation ids are stored only as hashes, and passwords with argon2 | A leaked database being used to log in or place orders |
 | Order items copy the name and price | An old bill changing when the menu does |
 | No status column: it is worked out from `placed_at` when read | Orders getting stuck because a background job stopped |
