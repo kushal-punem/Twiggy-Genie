@@ -13,9 +13,19 @@ type Props = {
   /** The tool call whose preview a "yes" would order now, if any. */
   currentPreview: string | null;
   onOrderChange: () => void;
+  /** Left out while the reply is still being written, or when no voice can read it. */
+  onListen?: () => void;
+  isSpeaking: boolean;
 };
 
-export function Message({ message, orders, currentPreview, onOrderChange }: Props) {
+export function Message({
+  message,
+  orders,
+  currentPreview,
+  onOrderChange,
+  onListen,
+  isSpeaking,
+}: Props) {
   if (message.role === "user") {
     return (
       <li className="max-w-[85%] justify-self-end rounded-[20px] rounded-br-sm bg-secondary px-4 py-2.5 break-words whitespace-pre-wrap text-on-secondary">
@@ -54,6 +64,12 @@ export function Message({ message, orders, currentPreview, onOrderChange }: Prop
             </div>
           );
         })}
+        {onListen && (
+          <button className="button-text -my-1" onClick={onListen}>
+            <Icon name={isSpeaking ? "stop" : "speaker"} className="size-4" />
+            {isSpeaking ? "Stop" : "Listen"}
+          </button>
+        )}
       </div>
     </li>
   );

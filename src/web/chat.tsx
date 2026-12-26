@@ -1,16 +1,32 @@
 "use client";
 
 import type { UseChatHelpers } from "@ai-sdk/react";
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { isToolUIPart } from "ai";
-import { pendingConfirmation } from "@/agent/gate";
+import { pendingConfirmation, textOf } from "@/agent/gate";
 import type { GenieMessage } from "@/agent/genie";
+import { replyLanguage } from "@/agent/language";
 import { mealAt } from "@/domain/mealtime";
 import { chatErrorMessage, type Order } from "./api";
+import type { Dictation } from "./dictation";
 import { Icon } from "./icon";
 import { Message } from "./message";
+import { useVoice } from "./use-voice";
 
+const MAX_LENGTH = 1000;
 const IDEAS = ["Something spicy under ₹300 in 30 minutes", "Kuch teekha mangwa do, 300 ke andar"];
+
+const VOICE_STATUS: Partial<Record<Dictation, string>> = {
+  listening: "Listening… Tap the square when you're done.",
+  transcribing: "Writing down what you said…",
+};
 
 type Props = {
   chat: UseChatHelpers<GenieMessage>;
@@ -24,6 +40,13 @@ export function Chat({ chat, busy, orders, onSend, onOrderChange }: Props) {
   const { messages, error } = chat;
   const [draft, setDraft] = useState("");
   const end = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  // Spoken words only fill the box. A misheard one can't order anything until the user sends it.
+  const addSpoken = useCallback((text: string) => {
+    setDraft((typed) => `${typed.trimEnd()} ${text}`.trim().slice(0, MAX_LENGTH));
+    box.current?.focus();
+  }, []);
+  const voice = useVoice(addSpoken);
   const meal = mealAt(new Date()).name;
   const awaitingYes = !busy && pendingConfirmation(messages) !== null;
 
@@ -43,6 +66,7 @@ export function Chat({ chat, busy, orders, onSend, onOrderChange }: Props) {
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
     if (busy || !draft.trim()) return;
+    voice.stopSpeaking();
     onSend(draft.trim());
     setDraft("");
   };
@@ -73,15 +97,27 @@ export function Chat({ chat, busy, orders, onSend, onOrderChange }: Props) {
             </div>
           )}
           <ol className="grid grid-cols-[minmax(0,1fr)] gap-4">
-            {messages.map((message) => (
-              <Message
-                key={message.id}
-                message={message}
-                orders={orders}
-                currentPreview={currentPreview}
-                onOrderChange={onOrderChange}
-              />
-            ))}
+            {messages.map((message) => {
+              const text = textOf(message);
+              const finished = !busy || message !== messages.at(-1);
+              const canListen = message.role === "assistant" && finished && text.trim() !== "";
+              const isSpeaking = voice.speaking === message.id;
+              return (
+                <Message
+                  key={message.id}
+                  message={message}
+                  orders={orders}
+                  currentPreview={currentPreview}
+                  onOrderChange={onOrderChange}
+                  isSpeaking={isSpeaking}
+                  onListen={
+                    canListen && voice.canSpeak(text)
+                      ? () => (isSpeaking ? voice.stopSpeaking() : voice.speak(message.id, text))
+                      : undefined
+                  }
+                />
+              );
+            })}
           </ol>
           {busy && (
             <p role="status" className="animate-pulse text-muted">
@@ -107,19 +143,37 @@ export function Chat({ chat, busy, orders, onSend, onOrderChange }: Props) {
         </div>
       </div>
       <form onSubmit={submit} className="p-3 sm:px-6 sm:pb-5">
+        <p role="status" className="mx-auto max-w-3xl px-6 text-sm text-muted not-empty:pb-2">
+          {VOICE_STATUS[voice.state] ?? voice.notice}
+        </p>
         <div className="mx-auto flex max-w-3xl items-end gap-2">
           <textarea
+            ref={box}
             aria-label="Message Genie"
             placeholder={
               messages.length > 0 ? "Ask for a change or more food" : "Spicy, under ₹300"
             }
             rows={1}
-            maxLength={1000}
+            maxLength={MAX_LENGTH}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={onKeyDown}
             className="field field-sizing-content max-h-40 resize-none rounded-[28px] border-transparent bg-container px-6 py-4 placeholder:text-muted"
           />
+          <button
+            type="button"
+            aria-label={voice.state === "listening" ? "Stop recording" : "Speak your message"}
+            className={`${voice.state === "listening" ? "button-filled" : "button-tonal"} size-14 shrink-0 px-0`}
+            disabled={
+              !voice.canDictate || voice.state === "starting" || voice.state === "transcribing"
+            }
+            onClick={() => {
+              const said = messages.filter(({ role }) => role === "user").map(textOf);
+              voice.toggleMicrophone(replyLanguage(said));
+            }}
+          >
+            <Icon name={voice.state === "listening" ? "stop" : "mic"} />
+          </button>
           <button
             aria-label="Send"
             className="button-filled size-14 shrink-0 px-0"
