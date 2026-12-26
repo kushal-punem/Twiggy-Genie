@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mealAt } from "@/domain/mealtime";
+import { mealAt, mealFor } from "@/domain/mealtime";
 import { restaurants } from "../../evals/dataset";
 
 const at = (time: string) => mealAt(new Date(`2026-12-26T${time}:00+05:30`));
@@ -30,6 +30,23 @@ describe("mealAt", () => {
     for (let hour = 0; hour < 24; hour += 1) {
       const { cuisines } = at(`${String(hour).padStart(2, "0")}:00`);
       for (const cuisine of cuisines) expect(known).toContain(cuisine);
+    }
+  });
+});
+
+describe("mealFor", () => {
+  const evening = new Date("2026-12-26T18:24:00+05:30");
+  it.each([
+    ["I want to have my dinner so suggest me something", "dinner"],
+    ["nashte ke liye kuch suggest karo", "breakfast"],
+    ["suggest a midnight snack", "a late-night bite"],
+    ["what should I eat?", "an evening snack"],
+  ])("reads %s as %s", (text, name) => expect(mealFor(text, evening).name).toBe(name));
+
+  it("understands the web app's button even if the hour changes meanwhile", () => {
+    for (let hour = 0; hour < 24; hour += 1) {
+      const { name } = at(`${String(hour).padStart(2, "0")}:00`);
+      expect(mealFor(`Suggest something for ${name}`, evening).name).toBe(name);
     }
   });
 });

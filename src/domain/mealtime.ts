@@ -21,3 +21,17 @@ export function mealAt(now: Date): Meal {
   const hour = Number(INDIA_HOUR.format(now));
   return (MEALS.findLast(([from]) => hour >= from) ?? MEALS.at(-1)!)[1];
 }
+
+const NAMED: readonly [words: RegExp, name: string][] = [
+  [/\b(late.night|midnight)\b/i, "a late-night bite"],
+  [/\b(breakfast|nashta|nashte)\b|नाश्त/i, "breakfast"],
+  [/\blunch\b|लंच/i, "lunch"],
+  [/\bsnacks?\b|स्नैक/i, "an evening snack"],
+  [/\bdinner\b|डिनर/i, "dinner"],
+];
+
+/** The meal the user names, whatever the time is. Otherwise the one for now. */
+export function mealFor(text: string, now: Date): Meal {
+  const name = NAMED.find(([words]) => words.test(text))?.[1];
+  return MEALS.find(([, meal]) => meal.name === name)?.[1] ?? mealAt(now);
+}

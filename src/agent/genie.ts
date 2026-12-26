@@ -14,12 +14,12 @@ import type { Db } from "../db/client";
 import { chatMessages } from "../db/schema";
 import { getProfile } from "../domain/accounts";
 import { viewCart } from "../domain/cart";
-import { mealAt } from "../domain/mealtime";
+import { mealFor } from "../domain/mealtime";
 import { approvedConfirmation, pendingConfirmation, textOf } from "./gate";
 import { configuredModels, type Model, withFallback } from "./model";
 import { replyLanguage } from "./language";
 import { lastOffers } from "./offers";
-import { systemPrompt } from "./prompt";
+import { languageNote, systemPrompt } from "./prompt";
 import { asksForSuggestion } from "./suggestion";
 import { genieTools } from "./tools";
 
@@ -102,10 +102,16 @@ export async function chat(
     .insert(chatMessages)
     .values({ userId, role: "user", parts: [{ type: "text", text }] })
     .returning({ id: chatMessages.id });
-  const messages: GenieMessage[] = [
-    ...trimHistory(history),
-    { id, role: "user", parts: [{ type: "text", text }] },
-  ];
+  const earlier = trimHistory(history);
+  const newest = (words: string): GenieMessage => ({
+    id,
+    role: "user",
+    parts: [{ type: "text", text: words }],
+  });
+  const messages = [...earlier, newest(text)];
+  const language = replyLanguage(messages.filter(({ role }) => role === "user").map(textOf));
+  const meal = approvedId === null && asksForSuggestion(text) ? mealFor(text, now) : null;
+  const forModels = [...earlier, newest(text + languageNote(language))];
 
   const used = new Set<string>();
   const result = streamText({
@@ -116,10 +122,10 @@ export async function chat(
       approved: approvedId !== null,
       awaitingYes: pendingConfirmation(history) !== null,
       offers: lastOffers(history),
-      language: replyLanguage(messages.filter(({ role }) => role === "user").map(textOf)),
-      meal: approvedId === null && asksForSuggestion(text) ? mealAt(now) : null,
+      language,
+      meal,
     }),
-    messages: await convertToModelMessages(messages, { tools, ignoreIncompleteToolCalls: true }),
+    messages: await convertToModelMessages(forModels, { tools, ignoreIncompleteToolCalls: true }),
     tools,
     temperature: 0.2,
     // Our own fallback already retries.
@@ -130,6 +136,13 @@ export async function chat(
       // The only moment the model can order: the first step after a real yes.
       if (approvedId !== null && stepNumber === 0) {
         return { toolChoice: { type: "tool", toolName: "place_order" } };
+      }
+      // Asked for ideas in the middle of a chat, a model once made up dishes instead of searching.
+      if (meal && stepNumber === 0) {
+        return {
+          activeTools: withoutPlace,
+          toolChoice: { type: "tool", toolName: "search_restaurants" },
+        };
       }
       if (stepNumber === MAX_STEPS - 1) return { activeTools: withoutPlace, toolChoice: "none" };
       return { activeTools: withoutPlace };

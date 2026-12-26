@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { chat } from "@/agent/genie";
+import { chat, loadChat } from "@/agent/genie";
 import { replyLanguage } from "@/agent/language";
 import { getDb } from "@/db/client";
 import { HINGLISH } from "../../evals/hinglish";
@@ -28,6 +28,7 @@ describe("replyLanguage", () => {
 
   it.each([
     [["दो लोगों के लिए चिकन बिरयानी"], "Hindi"],
+    [["halka sa jain lunch"], "Hinglish"],
     [["kuch teekha mangwa do", "Yes"], "Hinglish"],
     [["kuch teekha mangwa do", "egg fried rice"], "Hinglish"],
     [["kuch teekha mangwa do", "Something mild for me instead"], "English"],
@@ -57,5 +58,16 @@ describe("the prompt", () => {
     );
     expect(await lastLine("kuch teekha do")).toMatch(/^Write your whole reply in Hinglish/);
     expect(await lastLine("Yes")).toMatch(/^Write your whole reply in Hinglish/);
+  });
+
+  it("puts the language beside the newest words, and never saves that note", async () => {
+    const user = await newUser(db);
+    await (await chat(db, user, "kuch teekha do", [scripted("Zaroor!")])).text();
+    const model = scripted("Sure.");
+    await (await chat(db, user, "I need dessert under 115.", [model])).text();
+    const sent = model.doStreamCalls[0].prompt.filter(({ role }) => role === "user");
+    expect(JSON.stringify(sent.at(-1))).toMatch(/under 115.+whole reply in English/);
+    expect(JSON.stringify(sent.at(0))).not.toContain("Note from the app");
+    expect(JSON.stringify(await loadChat(db, user))).not.toContain("Note from the app");
   });
 });

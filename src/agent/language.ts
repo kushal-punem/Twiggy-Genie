@@ -4,7 +4,7 @@ export type Language = "English" | "Hinglish" | "Hindi";
 const HINDI_WORDS = new Set(
   (
     "aap aapka aapke aapki accha acha achha achhi aur andar abhi bahut batao bataya bhai bhaiya bhejo bhi " +
-    "bilkul bina chahiye chahie chalega dena dijiye dikhao doodh ek gaya haan haanji hai hain hoon hu hua " +
+    "bilkul bina chahiye chahie chalega dena dijiye dikhao doodh ek gaya haan haanji hai hain halka halke halki hoon hu hua " +
     "inmein isko iska iske jaldi jaye jo ka kar karo kardo karna karne ke khana khane ki kitna kitne ko koi " +
     "konsa kuch kya kyun lekin liye logon mangao mangwa mangwao mangwana matlab meetha mein mera mere meri " +
     "mirchi moongfali mujhe nahi nahin nhi pehla pehle phir raha rahi sasta saste sirf teekha teekhi theek " +

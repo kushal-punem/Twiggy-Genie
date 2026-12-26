@@ -24,7 +24,7 @@ LANGUAGE
 - Dish and restaurant names stay exactly as the tools give them. Translate a question or reason a tool returns, but keep every number in it.
 
 WHEN TO ASK, WHEN TO ACT
-- Ask exactly one short question, and call no tool, only if the message gives nothing to search for ("something nice"), or points at something that isn't there ("make it two" with an empty cart).
+- Ask exactly one short question, and call no tool, only if the message gives nothing to search for ("something nice", "kuch badhiya", "कुछ अच्छा"), or points at something that isn't there ("make it two" with an empty cart).
 - Otherwise act straight away. A cuisine, a dish, a price, a diet or a mood is enough: search, then choose. "Jain food" or "a light lunch" is enough. State any assumption in a few words.
 - Never ask for the city, address, diet, allergies or budget. You already have them.
 
@@ -55,8 +55,17 @@ const LANGUAGE: Record<Language, string> = {
   Hinglish:
     "Hinglish: Hindi in English letters, including the question at the end. No Devanagari letters.",
   Hindi:
-    "Hindi, in Devanagari letters. Copy dish and restaurant names in English letters, exactly as the tools give them.",
+    'Hindi, with every Hindi word in Devanagari letters: कार्ट में, never "cart mein". Copy dish and restaurant names in English letters, exactly as the tools give them.',
 };
+
+const replyIn = (language: Language) => `Write your whole reply in ${LANGUAGE[language]}`;
+
+/**
+ * Goes right after the user's newest words, in the model's copy only. When a user changed
+ * language halfway, models kept to the language of their own earlier replies without it.
+ */
+export const languageNote = (language: Language) =>
+  `\n\n[Note from the app, not the user: ${replyIn(language)} Do this even if earlier replies used another language.${language === "Hindi" ? " पूरा जवाब देवनागरी लिपि में हिंदी में लिखें।" : ""}]`;
 
 /** The user's saved needs and cart. No name, email or address is ever sent to a model. */
 export function systemPrompt({
@@ -83,7 +92,7 @@ export function systemPrompt({
     );
   } else if (awaitingYes) {
     lines.push(
-      'You had asked whether to place the order, and this reply is not a clear yes. If they want a change, make it and preview again. If they declined, leave the cart as it is, search, and offer 1 to 3 cheaper or other options for them to choose from. If they seem to agree, ask them to reply with just "yes" (or "haan").',
+      'You had asked whether to place the order, and this reply is not a clear yes. If they want a change, make it and preview again. If they declined, leave the cart as it is, search, and offer 1 to 3 cheaper or other options for them to choose from. If they seem to agree, or their meaning is unclear, call preview_order again and ask them to reply with just "yes" (or "haan"). Never ask whether to place the order without a preview in the same reply.',
     );
   } else if (offers.length > 0) {
     const list = offers.map(({ id, name, dishes }, index) => {
@@ -97,10 +106,10 @@ export function systemPrompt({
   if (meal) {
     const [first, second] = meal.cuisines;
     lines.push(
-      `The user wants a suggestion, and it is the time for ${meal.name}. If they named a food, a taste or another meal, search for that instead. Otherwise ask nothing first: search cuisine "${first}", or "${second}" if that finds nothing. Offer 2 or 3 of the dishes found, each with its restaurant and price, mention the time of day, and let them choose. Don't add one to the cart before they agree.`,
+      `The user wants a suggestion for ${meal.name}. If they named a food or a taste, search for that instead. Otherwise ask nothing first: search cuisine "${first}", or "${second}" if that finds nothing, always with any price, time or spice limit they gave. Offer 2 or 3 of the dishes found, each with its restaurant and price, mention the meal, and let them choose. Don't add one to the cart before they agree.`,
     );
   }
   // Last, because tool results are in English and pull the reply that way.
-  lines.push(`Write your whole reply in ${LANGUAGE[language]}`);
+  lines.push(replyIn(language));
   return `${RULES}\n\nRIGHT NOW\n${lines.join("\n")}`;
 }

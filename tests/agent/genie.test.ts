@@ -129,7 +129,17 @@ describe("the time of day", () => {
   };
 
   it("reaches the model as a meal, in India time, when the user wants a suggestion", async () => {
-    expect(await promptFor("what should I eat?")).toContain("the time for breakfast");
+    expect(await promptFor("what should I eat?")).toContain("a suggestion for breakfast");
+  });
+
+  it("makes the model search first, so it can't make dishes up", async () => {
+    const user = await newUser(db);
+    const search = { tool: "search_restaurants", input: { cuisine: "South Indian" } };
+    const { model } = await turn(user, "suggest something", [search], "Dosa?");
+    expect(model.doStreamCalls.map(({ toolChoice }) => toolChoice)).toEqual([
+      { type: "tool", toolName: "search_restaurants" },
+      { type: "auto" },
+    ]);
   });
 
   it("stays out of every other request", async () => {
