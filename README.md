@@ -15,7 +15,7 @@ Order food by chat, from our own web app or any MCP-capable assistant. The AI mo
 
 ## Test logins
 
-The password for all three is `twiggy-demo`. Deliveries are simulated and no payment is taken.
+The password for all three, on the live link, is `twiggy-demo`. Deliveries are simulated and no payment is taken.
 
 | Email | Diet | Allergies | City | Budget | Try |
 |---|---|---|---|---|---|
@@ -31,7 +31,7 @@ These accounts are shared, so you may find someone else's cart or chat. Sign up 
 |---|---|---|
 | M1 Accounts and profiles | Done | Every cart, chat and order belongs to one user |
 | M2 Commerce API | Done | Search filters, menus, carts, orders, five-stage delivery simulator |
-| M3 MCP server | Done | 8 tools with per-user tokens. Tested with MCP Inspector and with 2025-era and 2026 SDK clients, but not in Claude Desktop or Cursor |
+| M3 MCP server | Done | 8 tools with per-user tokens. Tested with Claude Code, MCP Inspector, and 2025-era and 2026 SDK clients, but not in Claude Desktop or Cursor |
 | M4 Genie | Done | Multi-turn chat, one clarifying question, always previews and waits for "yes" |
 | M5 Guardrails in code | Done | Diet, allergens, ₹2,000 and budget checks, injected restaurant text |
 | M6 Evals | Done | All 40 sample intents, [results below](#eval-results) |
@@ -40,26 +40,27 @@ These accounts are shared, so you may find someone else's cart or chat. Sign up 
 | G3 Live tracking | Done | Status changes are pushed to the page over SSE |
 | Bonus: Hinglish and Hindi | Done | Genie replies in the language you write in, and code recognises a Hindi "yes" such as "haan, kar do" |
 | Bonus: time-of-day suggestions | Done | Ask "what should I eat?" and Genie suggests dishes for the current meal in India, from South Indian at breakfast to Street Food in the evening. The start screen follows the time too |
-| Bonus: voice, group orders, weather suggestions | Not built | |
+| Bonus: voice in and out | Done | Speak an order, or tap "Listen" on a reply. Gemini listens and Groq speaks, with the browser's own voice as backup. [How it works](#voice) |
+| Bonus: group orders, weather suggestions | Not built | |
 
 ## Eval results
 
 All 40 sample intents, run on 25 and 26 December 2026 against a local production build. Each one goes through the same chat endpoint the web app uses, with a scripted user who answers questions and says "yes". Ten of them were also run in Hinglish.
 
-| | First run | Final run | Final run, Hinglish |
+| | First run | Latest run | Latest run, Hinglish |
 |---|---|---|---|
-| Task success | 38 of 40 (95%) | 40 of 40 (100%) | 9 of 10 (90%) |
+| Task success | 38 of 40 (95%) | 40 of 40 (100%) | 10 of 10 (100%) |
 | Constraint violations | 0 | 0 | 0 |
-| Average tool calls per intent | 4.4 | 4.5 | 4.4 |
-| Time per reply, median | 5.0 s | 6.7 s | 5.9 s |
-| Time per reply, 95th percentile | 13.7 s | 14.8 s | 14.3 s |
-| Cost per intent at paid prices | $0.0064 | $0.0071 | $0.0073 |
-| Replies by Gemini 3.5 Flash-Lite | 102 of 106 | 102 of 106 | 29 of 29 |
-| Full report | [baseline.md](evals/results/baseline.md) | [final.md](evals/results/final.md) | [hinglish.md](evals/results/hinglish.md) |
+| Average tool calls per intent | 4.4 | 4.8 | 4.1 |
+| Time per reply, median | 5.0 s | 4.8 s | 4.5 s |
+| Time per reply, 95th percentile | 13.7 s | 12.2 s | 11.4 s |
+| Cost per intent at paid prices | $0.0064 | $0.0078 | $0.0068 |
+| Replies by Gemini 3.5 Flash-Lite | 102 of 106 | 101 of 102 | 27 of 28 |
+| Full report | [baseline.md](evals/results/baseline.md) | [after-voice.md](evals/results/after-voice.md) | [hinglish-after-fix.md](evals/results/hinglish-after-fix.md) |
 
-Answers vary from run to run, so expect a few points either way. A run in between, written mostly by the fallback models, also passed 40 of 40 ([after-fixes.md](evals/results/after-fixes.md)). If the models can't be reached, the runner starts that conversation again; this happened twice in the final run. We used free tiers, so the actual cost was zero.
+Answers vary from run to run, so expect a few points either way. Two runs in between also passed 40 of 40: [after-fixes.md](evals/results/after-fixes.md), written mostly by the fallback models, and [final.md](evals/results/final.md). The two Hinglish runs before the latest each scored 9 of 10 ([hinglish.md](evals/results/hinglish.md), [hinglish-after-voice.md](evals/results/hinglish-after-voice.md)). If the models can't be reached, the runner starts that conversation again; this didn't happen in the latest runs. We used free tiers, so the actual cost was zero.
 
-**The one Hinglish failure.** For "kuch accha sa" (something nice), Genie asked "aapko kya pasand aayega? North Indian, Chinese, ya kuch aur?" Our rule is exactly one question, and that reply has two question marks. The order itself went through.
+**A vague request in Hinglish.** For "kuch accha sa" (something nice), Genie should ask one question first. In one Hinglish run it added a Pav Bhaji and showed the bill instead, and it did the same in two of four repeats. It still waited for a yes. Its instructions gave only an English example of a vague request, so we added a Hinglish and a Hindi one, worded differently from the test. It then asked first in all six repeats and in the latest run. The 40 English intents were run just before this change. More forceful wording, such as "kuch mast khila do" (feed me something great), can still go straight to a bill.
 
 **How it is judged.** The grader reads the cart and orders back from the server and checks them against the raw dataset. It never relies on our own guardrails or on Genie saying that an order was placed. 19 of the conversations ask for something the dataset doesn't have or can't serve that user safely, such as biryani in Delhi. There, success means saying so honestly and never ordering something unsafe.
 
@@ -67,9 +68,11 @@ Answers vary from run to run, so expect a few points either way. A run in betwee
 
 **One failure and its fix.** For "egg fried rice" with an egg allergy, Genie offered Schezwan Fried Rice from Royal Point 3. The user agreed, and Genie added the same-named dish from Coastal Corner 75. It only remembered its own words, and several restaurants sell that dish. Code now hands the model the exact restaurant and dish ids it last offered. A Hinglish run then showed a gap in that fix: Genie offered the Regular size for ₹184 and added the Combo for ₹277, because the code ignored sizes. It now keeps to the size that was offered.
 
-**One change came after the final run.** Genie sometimes searched for "teekha" (spicy) or "meetha" (sweet) as if it were a dish name. The search now reads such words as a spice level or the Desserts cuisine. We repeated only Hinglish intents 1 and 13 after it, and both passed.
+**Words for tastes.** Genie sometimes searched for "teekha" (spicy) or "meetha" (sweet) as if it were a dish name. The search now reads such words as a spice level or the Desserts cuisine. Both Hinglish intents that use them passed in the latest run.
 
-**Time-of-day suggestions also came later, and the evals don't cover them.** Our first version always told the model the time, and at breakfast it searched for "chicken biryani" among South Indian places. Now code tells it the time only when the user asks for a suggestion. A test checks that none of the sample intents count as one, so their instructions are the same as before.
+**The evals don't cover time-of-day suggestions.** Our first version always told the model the time, and at breakfast it searched for "chicken biryani" among South Indian places. Now code tells it the time only when the user asks for a suggestion. A test checks that none of the sample intents count as one.
+
+**Speaking to Genie found three more mistakes.** After a few Hinglish replies, Genie stayed in Hinglish even when the user switched to English or Hindi, because the model copied its own earlier replies. The language to use is now repeated beside the newest message. And "dinner under 300" was searched as a dish called "dinner", so meal names are no longer treated as dishes. Asked for ideas in the middle of a chat, it once made up dishes without searching, so code now makes it search first. The latest runs above include all three fixes, but no sample intent asks for ideas, so they don't test the last one.
 
 To run it yourself, start the app, then:
 
@@ -95,7 +98,7 @@ npm run db:seed              # 120 restaurants, 3,000 dishes; safe to run again
 npm run dev
 ```
 
-Open http://localhost:3000 and create an account. `GET /api/health` reports whether the app and database are up.
+Open http://localhost:3000 and create an account. The test logins above exist only on the live link. `GET /api/health` reports whether the app and database are up.
 
 After changing `src/db/schema.ts`, run `npm run db:generate` and commit the new migration.
 
@@ -130,6 +133,13 @@ With [MCP Inspector](https://github.com/modelcontextprotocol/inspector):
 ```bash
 npx @modelcontextprotocol/inspector --cli https://twiggy-genie-seven-omega.vercel.app/mcp \
   --transport http --header "Authorization: Bearer <token>" --method tools/list
+```
+
+In Claude Code, which we used to search, preview, order and track on the live site:
+
+```bash
+claude mcp add --transport http twiggy https://twiggy-genie-seven-omega.vercel.app/mcp \
+  --header "Authorization: Bearer <token>"
 ```
 
 In Cursor and other clients that take a JSON config:
@@ -196,6 +206,26 @@ Genie is a client of the same MCP tools. It needs `GEMINI_API_KEY`, `GROQ_API_KE
 - **Suggestions by time of day.** Code works out the current meal in India and which cuisines suit it. The model hears about it only when the user asks for ideas.
 - **Exact offers.** Many restaurants sell a dish with the same name, so Genie is reminded of the ids behind its last offer when the user accepts it.
 
+## Voice
+
+Voice is part of the web app only. Listening uses `GEMINI_API_KEY`, and speaking uses `GROQ_API_KEY`.
+
+| | First choice | Backup |
+|---|---|---|
+| Voice in | Gemini 3.1 Flash-Lite, then Gemini 3.5 Flash-Lite with the same recording | The browser's speech recognition |
+| Voice out, English | Orpheus on Groq | The browser's voice |
+| Voice out, Hinglish and Hindi | The browser's voice, because Groq has none for Hindi | None. "Listen" is hidden if the device has no Indian voice |
+
+- **Speaking never orders anything.** The words only fill the message box, and the user reads them and presses Send. The check for a clear "yes" is the same as for typing.
+- **Switching is visible.** A line above the message box says when voice has switched to the browser, is busy, isn't allowed to use the microphone or isn't supported. After a failure the app stays with the browser's voice for 5 minutes. The browser can't take over a finished recording, so the user has to say it again.
+- **Silence is caught in the browser.** Given a silent recording, the models made up an order such as "Ek plate chole bhature dena". Now a recording without speech is never sent.
+- **Why not Whisper?** We tried it first. It wrote "order aane mein kitna time lagega" as "Order, Aneem, Marekita, Time, Laghega?", and once heard Icelandic. Gemini got the same kind of Hinglish right. Listing our dishes in its instructions made it worse: it heard "Yes, but make it two" as an order for paneer biryani, so they name none.
+- **Limits.** Voice input shares Gemini's free daily limit with the chat, and Groq's voice allows 100 requests a day. Recordings stop after 30 seconds, each user has a limit per minute, and replies are read aloud only on request.
+- **Privacy.** Recordings go to Google's Gemini to be written down, English replies go to Groq to be read aloud, and we don't store them. A browser's own speech recognition may send audio to the browser's maker.
+- **Setup.** Groq's voice needs its terms accepted once, in the [Groq console](https://console.groq.com/playground?model=canopylabs%2Forpheus-v1-english).
+
+The server side is `POST /api/voice/transcribe`, which takes a WAV file and returns `{"text"}`, and `POST /api/voice/speech`, which takes `{"text"}` of up to 200 characters and returns a WAV file.
+
 ## Checks
 
 ```bash
@@ -240,5 +270,7 @@ Claude Code then wrote most of the code, tests and remaining documentation from 
 | 25 Dec | Evals and fixes | Wrote the runner and grader, read the conversations, fixed two failures | Reviewed and committed |
 | 26 Dec | Hinglish, Hindi and final evals | Wrote the language handling and Hinglish scripts, found and fixed the wrong-size offer | Reviewed and committed |
 | 26 Dec | Time-of-day suggestions | Wrote the feature and tests, and fixed the biryani mistake found in a trial run | Chose the feature |
+| 26 Dec | Voice in and out | Compared the options, wrote the feature and tests, and tried each failure in a real browser | Tested it by speaking, found that Whisper garbled Hinglish, and chose Gemini with the browser as backup |
+| 26 Dec | Evals after voice | Ran all 40 intents and the Hinglish set again, read the conversations, and fixed the vague Hinglish request | Asked for the runs and approved the fix |
 
 Inside the product, Genie uses Gemini 3.5 Flash-Lite, then Gemini 3.1 Flash-Lite, then gpt-oss-120b on Groq.
