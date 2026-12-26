@@ -142,7 +142,24 @@ export async function logIn(db: Db, input: z.infer<typeof logInInput>) {
 }
 
 /** Creates a separate user on every call, even for the same profile. */
-export async function createEvalUser(db: Db, input: z.infer<typeof evalTokenInput>) {
+export const createEvalUser = (db: Db, input: z.infer<typeof evalTokenInput>) =>
+  createGuest(db, input, "api", EVAL_TOKEN_DAYS);
+
+/** Someone trying the app without signing up. The profile shows off the diet and budget checks. */
+export const createDemoUser = (db: Db) =>
+  createGuest(
+    db,
+    { diet: "veg", allergens: ["peanut"], city: "Bengaluru", budget: 500 },
+    "session",
+    SESSION_DAYS,
+  );
+
+async function createGuest(
+  db: Db,
+  input: z.infer<typeof evalTokenInput>,
+  kind: "session" | "api",
+  days: number,
+) {
   return db.transaction(async (tx) => {
     const [user] = await tx.insert(users).values({ isEval: true }).returning({ id: users.id });
     await tx.insert(profiles).values({
@@ -151,7 +168,7 @@ export async function createEvalUser(db: Db, input: z.infer<typeof evalTokenInpu
       address: `Test address, ${input.city}`,
       ...CITY_CENTRES[input.city],
     });
-    return issueToken(tx, user.id, "api", EVAL_TOKEN_DAYS);
+    return issueToken(tx, user.id, kind, days);
   });
 }
 

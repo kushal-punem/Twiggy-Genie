@@ -7,6 +7,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // A few tests read all 120 menus, which is slow while every other file runs beside them.
+    testTimeout: 20_000,
     setupFiles: ["tests/db/use-test-database.ts"],
     include: ["tests/**/*.test.ts"],
     globalSetup: ["tests/db/global-setup.ts"],

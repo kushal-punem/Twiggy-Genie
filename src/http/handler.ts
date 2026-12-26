@@ -25,7 +25,7 @@ const STATUS: Record<ErrorCode, number> = {
   VOICE_UNAVAILABLE: 503,
 };
 
-const SESSION_COOKIE = "twiggy_session";
+export const SESSION_COOKIE = "twiggy_session";
 
 /** Turns errors into structured JSON. Unexpected ones are logged and never shown. */
 export function route<C>(handle: (request: NextRequest, context: C) => Promise<Response>) {
