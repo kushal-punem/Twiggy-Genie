@@ -3,6 +3,7 @@ import type { GenieMessage } from "@/agent/genie";
 import type { Cart, Order } from "./api";
 import { OrderCard } from "./order-card";
 import { Icon } from "./icon";
+import { LogoMark } from "./logo";
 import { Bill, BillLines, BillTotal } from "./bill";
 import { describeStep, foundDishes } from "./trace";
 
@@ -36,9 +37,7 @@ export function Message({
   }
   return (
     <li className="grid gap-x-3 sm:grid-cols-[2rem_minmax(0,1fr)]">
-      <span className="hidden size-8 place-items-center rounded-full bg-primary-container text-on-primary-container sm:grid">
-        <Icon name="restaurant" className="size-4" />
-      </span>
+      <LogoMark className="hidden size-8 sm:block" />
       <div className="grid min-w-0 justify-items-start gap-2">
         <span className="sr-only">Genie: </span>
         {message.parts.map((part, index) => {

@@ -17,7 +17,9 @@ type BillProps = {
 /** A bill as a Material card. Outlined means a draft, filled means the order is placed. */
 export function Bill({ tone, title, status, children }: BillProps) {
   return (
-    <article className={`w-full max-w-md rounded-2xl p-4 ${TONE[tone]}`}>
+    <article
+      className={`w-full max-w-md rounded-2xl p-4 transition-colors duration-300 ${TONE[tone]}`}
+    >
       <h3 className="text-base font-medium">{title}</h3>
       <p aria-live={tone === "placed" ? "polite" : undefined} className="text-sm">
         {status}

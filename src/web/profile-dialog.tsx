@@ -9,10 +9,11 @@ type Props = {
   profile: Profile;
   onSaved: (profile: Profile) => void;
   onLogOut: () => void;
+  onConnect: () => void;
   onClose: () => void;
 };
 
-export function ProfileDialog({ profile, onSaved, onLogOut, onClose }: Props) {
+export function ProfileDialog({ profile, onSaved, onLogOut, onConnect, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -31,10 +32,13 @@ export function ProfileDialog({ profile, onSaved, onLogOut, onClose }: Props) {
       className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-[28px] bg-pane p-6 text-ink backdrop:bg-black/50"
     >
       <form onSubmit={onSubmit} className="grid gap-4">
-        <h2 id="profile-title" className="text-title">
+        <h2 id="profile-title" className="text-title font-semibold">
           Your food profile
         </h2>
         <ProfileFields profile={profile} />
+        <button type="button" className="button-outlined justify-self-start" onClick={onConnect}>
+          Connect an assistant
+        </button>
         {error && (
           <p role="alert" className="text-error">
             {error}

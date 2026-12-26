@@ -83,7 +83,9 @@ export function Chat({ chat, busy, orders, onSend, onOrderChange }: Props) {
         <div className="mx-auto grid max-w-3xl gap-4">
           {messages.length === 0 && (
             <div className="grid justify-items-start gap-3 py-8">
-              <h2 className="text-headline">What do you feel like for {meal}?</h2>
+              <h2 className="heading text-[2rem] leading-tight">
+                What do you feel like for {meal}?
+              </h2>
               {[`Suggest something for ${meal}`, ...IDEAS].map((idea) => (
                 <button
                   key={idea}

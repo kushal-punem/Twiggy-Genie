@@ -6,9 +6,13 @@ import { useEffect, useState } from "react";
 import type { GenieMessage } from "@/agent/genie";
 import { api, type Profile } from "./api";
 import { CartPanel } from "./cart-panel";
+import { changeUser } from "./change-user";
 import { Chat } from "./chat";
+import { ConnectDialog } from "./connect-dialog";
+import { Logo } from "./logo";
 import { OrderCard } from "./order-card";
 import { ProfileDialog } from "./profile-dialog";
+import { ThemeToggle } from "./theme-toggle";
 import { useCart } from "./use-cart";
 import { useOrders } from "./use-orders";
 
@@ -41,7 +45,7 @@ type Props = {
 
 export function Workspace({ initialProfile, initialMessages, onLoggedOut }: Props) {
   const [profile, setProfile] = useState(initialProfile);
-  const [editing, setEditing] = useState(false);
+  const [dialog, setDialog] = useState<"profile" | "connect" | null>(null);
   const [showSide, setShowSide] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   // The page was reloaded while Genie was still replying.
@@ -108,10 +112,10 @@ export function Workspace({ initialProfile, initialMessages, onLoggedOut }: Prop
     }
   };
   const logOut = async () => {
-    setEditing(false);
+    setDialog(null);
     try {
       await api("/api/auth/logout", "POST");
-      onLoggedOut();
+      changeUser("/");
     } catch {
       setNotice("Couldn't log you out. Please try again.");
     }
@@ -122,7 +126,9 @@ export function Workspace({ initialProfile, initialMessages, onLoggedOut }: Prop
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex items-center gap-1 px-4 py-2 sm:px-6">
-        <h1 className="mr-auto text-lg whitespace-nowrap sm:text-title">Twiggy Genie</h1>
+        <h1 className="mr-auto max-sm:min-[24rem]:[&_svg]:hidden">
+          <Logo />
+        </h1>
         <button
           className="button-text max-sm:px-2 lg:hidden"
           aria-pressed={showSide}
@@ -137,9 +143,13 @@ export function Workspace({ initialProfile, initialMessages, onLoggedOut }: Prop
         >
           New chat
         </button>
-        <button className="button-text max-sm:px-2" onClick={() => setEditing(true)}>
+        <button className="button-text max-sm:hidden" onClick={() => setDialog("connect")}>
+          Connect
+        </button>
+        <button className="button-text max-sm:px-2" onClick={() => setDialog("profile")}>
           Profile
         </button>
+        <ThemeToggle />
       </header>
       {warning && (
         <p
@@ -180,7 +190,8 @@ export function Workspace({ initialProfile, initialMessages, onLoggedOut }: Prop
           )}
         </aside>
       </main>
-      {editing && (
+      {dialog === "connect" && <ConnectDialog onClose={() => setDialog(null)} />}
+      {dialog === "profile" && (
         <ProfileDialog
           profile={profile}
           onSaved={(saved) => {
@@ -188,7 +199,8 @@ export function Workspace({ initialProfile, initialMessages, onLoggedOut }: Prop
             refresh();
           }}
           onLogOut={logOut}
-          onClose={() => setEditing(false)}
+          onConnect={() => setDialog("connect")}
+          onClose={() => setDialog(null)}
         />
       )}
     </div>

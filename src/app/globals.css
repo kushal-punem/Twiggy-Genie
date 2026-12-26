@@ -1,53 +1,63 @@
 @import "tailwindcss";
 
-/* Colours, type and shapes from Google's Material 3 Design Kit for Figma (baseline scheme). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * A meal served on a banana leaf: leaf green, turmeric yellow and rice white. The names are
+ * Material 3's roles, so every pair below has readable contrast. Light is the default, and the
+ * toggle sets data-theme.
+ */
 :root {
-  color-scheme: light dark;
-  --surface: #fef7ff;
+  color-scheme: light;
+  --surface: #f6fbf4;
   --pane: #ffffff;
-  --container: #ece6f0;
-  --ink: #1d1b20;
-  --muted: #49454f;
-  --outline: #79747e;
-  --outline-variant: #cac4d0;
-  --primary: #6750a4;
+  --container: #e3eee3;
+  --ink: #15211a;
+  --muted: #45554b;
+  --outline: #6c7c71;
+  --outline-variant: #c1cfc4;
+  --primary: #107049;
   --on-primary: #ffffff;
-  --primary-container: #eaddff;
-  --on-primary-container: #4f378a;
-  --secondary: #625b71;
+  --primary-container: #c8ebd4;
+  --on-primary-container: #0a3d2a;
+  --secondary: #2b5a45;
   --on-secondary: #ffffff;
-  --secondary-container: #e8def8;
-  --on-secondary-container: #4a4458;
-  --tertiary-container: #ffd8e4;
-  --on-tertiary-container: #633b48;
+  --secondary-container: #d9ebdc;
+  --on-secondary-container: #1f4131;
+  --tertiary-container: #ffe7a0;
+  --on-tertiary-container: #473500;
   --error: #b3261e;
+  --leaf: #107049;
+  --leaf-vein: #3d9a6f;
+  --turmeric: #f6bd1b;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface: #141218;
-    --pane: #211f26;
-    --container: #36343b;
-    --ink: #e6e0e9;
-    --muted: #cac4d0;
-    --outline: #938f99;
-    --outline-variant: #49454f;
-    --primary: #d0bcff;
-    --on-primary: #381e72;
-    --primary-container: #4f378b;
-    --on-primary-container: #eaddff;
-    --secondary: #ccc2dc;
-    --on-secondary: #332d41;
-    --secondary-container: #4a4458;
-    --on-secondary-container: #e8def8;
-    --tertiary-container: #633b48;
-    --on-tertiary-container: #ffd8e4;
-    --error: #f2b8b5;
-  }
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #0e1611;
+  --pane: #162019;
+  --container: #25332a;
+  --ink: #e2ebe3;
+  --muted: #b4c4b8;
+  --outline: #83938a;
+  --outline-variant: #3a4a40;
+  --primary: #8cd8ac;
+  --on-primary: #00391f;
+  --primary-container: #145239;
+  --on-primary-container: #bff0d1;
+  --secondary: #b3ccbc;
+  --on-secondary: #1f352a;
+  --secondary-container: #32473b;
+  --on-secondary-container: #cfe8d7;
+  --tertiary-container: #584300;
+  --on-tertiary-container: #ffe08a;
+  --error: #f2b8b5;
+  --leaf: #0e5a3e;
+  --leaf-vein: #2d7d5a;
 }
 
 @theme inline {
-  --font-sans: var(--font-roboto), system-ui, sans-serif;
+  --font-sans: var(--font-anek), var(--font-anek-hindi), system-ui, sans-serif;
   --color-surface: var(--surface);
   --color-pane: var(--pane);
   --color-container: var(--container);
@@ -66,8 +76,11 @@
   --color-tertiary-container: var(--tertiary-container);
   --color-on-tertiary-container: var(--on-tertiary-container);
   --color-error: var(--error);
+  --color-leaf: var(--leaf);
+  --color-leaf-vein: var(--leaf-vein);
+  --color-turmeric: var(--turmeric);
 
-  /* The kit's type scale. */
+  /* Material's type scale. */
   --text-display: 2.8125rem;
   --text-display--line-height: 3.25rem;
   --text-headline: 1.75rem;
@@ -94,6 +107,11 @@ body {
   @apply button bg-primary text-on-primary;
 }
 
+/* The one action that matters most on a page. Yellow, so it also stands out on the leaf. */
+@utility button-main {
+  @apply button min-h-14 bg-turmeric px-7 text-base font-semibold text-[#2a1f00];
+}
+
 @utility button-tonal {
   @apply button bg-secondary-container text-on-secondary-container;
 }
@@ -104,6 +122,13 @@ body {
 
 @utility button-text {
   @apply button px-3 text-primary;
+}
+
+/* Bold and slightly narrow, like the lettering on a shop board. */
+@utility heading {
+  @apply font-bold text-balance;
+  font-stretch: 88%;
+  letter-spacing: -0.01em;
 }
 
 @utility field {
@@ -121,8 +146,127 @@ body {
   }
 }
 
+/* The leaf unrolls from its stem, then its veins grow outwards. */
+@keyframes unroll {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes grow {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.unroll {
+  animation: unroll 1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.unroll .vein {
+  stroke-dasharray: 1;
+  animation: grow 1.4s 0.5s ease-out backwards;
+}
+
+/* The example chat arrives one message at a time. Without motion it is simply there. */
+@keyframes serve {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@utility served-* {
+  animation: serve 0.45s calc(--value(integer) * 1ms) ease-out backwards;
+}
+
+/* "Genie is typing", which is gone by the time the reply is served. */
+@keyframes typing {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+}
+
+.typing {
+  opacity: 0;
+  animation: typing 0.9s 1.1s linear;
+}
+
+@keyframes ride {
+  from {
+    left: 0;
+  }
+}
+
+.ride {
+  left: calc(100% - 2.5rem);
+  animation: ride 2.6s 4.7s cubic-bezier(0.45, 0, 0.3, 1) backwards;
+}
+
+@keyframes road {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.road {
+  transform-origin: left;
+  animation: road 2.6s 4.7s cubic-bezier(0.45, 0, 0.3, 1) backwards;
+}
+
+/* A line drawn over each step as it scrolls into view, one after the other. */
+.step-line::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--turmeric);
+  transform-origin: left;
+}
+
+@supports (animation-timeline: view()) {
+  .step-line::before {
+    animation: road linear backwards;
+    animation-timeline: view();
+    animation-range: entry 20% cover 32%;
+  }
+
+  @media (width >= 48rem) {
+    .step-line:nth-child(2)::before {
+      animation-range: entry 70% cover 40%;
+    }
+
+    .step-line:nth-child(3)::before {
+      animation-range: cover 28% cover 48%;
+    }
+  }
+}
+
+/* Crosses out a dish. It follows the words onto a second line. */
+.crossed {
+  background: linear-gradient(var(--error), var(--error)) no-repeat 0 55% / 0 2px;
+  transition:
+    background-size 0.35s ease-out,
+    color 0.35s;
+}
+
+.crossed[data-on="true"] {
+  background-size: 100% 2px;
+  color: var(--muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before {
     animation: none !important;
     transition: none !important;
   }

@@ -1,5 +1,5 @@
-import { App } from "@/web/app";
+import { Landing } from "@/web/landing";
 
 export default function Home() {
-  return <App />;
+  return <Landing />;
 }

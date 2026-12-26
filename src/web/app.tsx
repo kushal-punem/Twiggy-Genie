@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import type { GenieMessage } from "@/agent/genie";
 import { api, ApiError, messageOf, type Profile } from "./api";
-import { Auth } from "./auth";
+import { changeUser } from "./change-user";
+import { LogoMark } from "./logo";
 import { Workspace } from "./workspace";
 
 type Session =
@@ -31,6 +32,9 @@ export function App() {
   useEffect(() => {
     void loadSession().then(setSession);
   }, []);
+  useEffect(() => {
+    if (session.state === "logged-out") changeUser("/login");
+  }, [session.state]);
 
   if (session.state === "ready") {
     return (
@@ -41,10 +45,10 @@ export function App() {
       />
     );
   }
-  if (session.state === "logged-out") return <Auth onDone={load} />;
   return (
     <main className="grid flex-1 content-center justify-items-center gap-3 p-6 text-center">
-      <h1 className="text-headline">Twiggy Genie</h1>
+      <LogoMark className="size-14 justify-self-center" />
+      <h1 className="text-headline font-semibold">Twiggy Genie</h1>
       {session.state === "failed" ? (
         <>
           <p role="alert">{session.message}</p>
