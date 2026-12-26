@@ -4,7 +4,7 @@ Twiggy Genie lets a user order food by chat, either in our own web app (Genie) o
 
 **Main idea:** the AI model suggests, and code decides what is allowed. Every safety rule lives in one domain layer that no entry point can bypass.
 
-> Status: built and live, 25 December 2026. See the [README](README.md) for setup, feature status and eval results.
+> Status: built and live, 26 December 2026. See the [README](README.md) for setup, feature status and eval results.
 
 ## 1. High-level design
 
@@ -12,14 +12,15 @@ Twiggy Genie lets a user order food by chat, either in our own web app (Genie) o
 flowchart TB
     customer["Customer<br/>web browser"]
     assistants["AI assistants<br/>Claude, Cursor, Inspector"]
-    gemini["Gemini Flash-Lite<br/>main LLM"]
-    groq["Groq<br/>fallback LLM"]
+    gemini["Gemini Flash-Lite<br/>main LLM, speech to text"]
+    groq["Groq<br/>fallback LLM, English voice"]
     github["GitHub<br/>CI: lint, types, tests"]
     dataset["Twiggy dataset<br/>120 restaurants, 3,000 dishes"]
 
     subgraph app["One Next.js app, TypeScript, hosted on Vercel"]
         web["Genie web app<br/>React: chat, cart, tracking"]
         agent["Genie agent<br/>Vercel AI SDK, waits for yes"]
+        voice["Voice API<br/>speech to text and back"]
         rest["Commerce API<br/>REST: login, profile, orders"]
         mcp["MCP server at /mcp<br/>MCP TypeScript SDK v2, 8 tools"]
         auth["Auth and input checks<br/>session or bearer token, Zod"]
@@ -37,9 +38,12 @@ flowchart TB
     customer -->|HTTPS| web
     web -->|"chat (SSE)"| agent
     web -->|REST| rest
+    web -->|"audio or text"| voice
     agent -->|same MCP tools| mcp
     agent --> gemini
     agent -.->|fallback| groq
+    voice --> gemini
+    voice --> groq
     assistants -->|HTTP + token| mcp
     rest --> auth
     mcp --> auth
@@ -77,7 +81,38 @@ flowchart TD
 
 **What the model never gets:** the raw restaurant description, which can carry hidden instructions, the user's address or email, and the confirmation id. No tool accepts an address or a user id, so a tricked model has nothing to pass on.
 
-## 3. Data model
+## 3. How voice fits in
+
+Voice is a layer on top of typing, in the web app only. It turns speech into text for the message box, and replies into sound. It has no access to the cart or orders.
+
+```mermaid
+flowchart TD
+    tap(["User taps the microphone"]) --> record["Browser records<br/>up to 30 seconds"]
+    record --> spoke{"Did anyone speak?"}
+    spoke -->|No| again(["Ask to try again,<br/>nothing is sent"])
+    spoke -->|Yes| hear["Gemini writes down<br/>the words"]
+    hear --> worked{"Did it work?"}
+    worked -->|Yes| box["Words appear in<br/>the message box"]
+    worked -->|No| browser["Switch to the browser's own<br/>speech recognition, with a notice"]
+    browser -->|user says it again| box
+    box --> send["User reads them<br/>and presses Send"]
+    send --> same(["Same path as<br/>a typed message"])
+```
+
+**Why speech never orders by itself:** a model can mishear. "Yes, but make it two" was once written down as an order for paneer biryani. So the user always sees the words before sending them, and a spoken "yes" passes the same check in code as a typed one.
+
+| Choice | Reason |
+|---|---|
+| Gemini for speech to text, not Whisper | Whisper garbled Hinglish in our tests, and Gemini wrote the same kind of sentences correctly |
+| Two Gemini models, tried on the same recording | If the first fails, the user doesn't have to repeat anything |
+| The browser checks for silence before sending | Given a silent recording, the models made up an order |
+| Groq's voice for English only | It has no Hindi voice, so Hinglish and Hindi use the browser's voice. "Listen" is hidden if the device has no suitable one |
+| After a failure, 5 minutes on the browser's voice | Every message would otherwise wait for a service that is down |
+| Login, size limits and a limit per minute for each user | Keeps one user from using up the free quota that everyone shares |
+
+**What leaves the app:** recordings go to Google and English replies go to Groq. We store neither. A recording holds whatever the user says, just as a typed message does. The [README](README.md#voice) lists the limits and setup.
+
+## 4. Data model
 
 ```mermaid
 erDiagram
@@ -201,7 +236,7 @@ A separate `rate_limits` table counts calls per minute. It has no link to users 
 | Allergies we can't check are saved, and then block every dish | Quietly dropping an allergy the dataset doesn't cover |
 | The database itself checks prices, quantities, spice levels and budgets | Bad data getting in through a bug in the code |
 
-## 4. Why each technology
+## 5. Why each technology
 
 | Technology | Reason, with an example |
 |---|---|
@@ -213,13 +248,14 @@ A separate `rate_limits` table counts calls per minute. It has no link to users 
 | MCP TypeScript SDK v2 | Claude, Cursor and Genie use the same 8 tools, so the peanut check is written once. |
 | Vercel AI SDK | Streams replies, shows tool calls and makes switching AI providers easy. |
 | Gemini, then Groq | If Gemini reaches its daily limit, Genie moves to Groq. |
+| Gemini for listening, Groq for speaking | Both already power the chat, so voice needed no new service or key. |
 | Zod | Rejects bad input, such as a quantity of -5, before it reaches the cart. |
 | SSE | Order status flows one way, from server to user, so it is simpler than WebSockets. |
 | GitHub Actions | Runs tests on every push, so a broken allergy check shows up within minutes. |
 
 **Why not MongoDB?** Our data is related (users, restaurants, dishes, orders) and every dish has the same fields, which suits SQL. MongoDB would fit better if each restaurant's menu had a different structure.
 
-## 5. Why a modular monolith
+## 6. Why a modular monolith
 
 It is one app, deployed together, with strict boundaries between modules. An order must succeed or fail as a whole, which is simplest inside one database transaction. It scales by running more copies, because carts and chats are stored in the database, not in server memory.
 
