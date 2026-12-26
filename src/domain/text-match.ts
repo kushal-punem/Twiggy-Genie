@@ -1,7 +1,9 @@
 const NOISE = new Set(
   (
     "a an the some any of for with and or me my i want get order please food dish dishes something " +
-    "kuch koi khana mujhe chahiye accha acha"
+    "kuch koi khana mujhe chahiye accha acha " +
+    // No dish is named after a meal, so "dinner" would find nothing.
+    "breakfast lunch dinner snack meal nashta"
   ).split(" "),
 );
 

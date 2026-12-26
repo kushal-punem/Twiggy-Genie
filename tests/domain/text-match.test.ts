@@ -41,3 +41,11 @@ describe("countMatches", () => {
     expect(countMatches(["7"], "Dosa Junction 7")).toBe(1);
   });
 });
+
+describe("meal names", () => {
+  it("aren't searched as if they were dishes", () => {
+    expect(searchWords("dinner")).toEqual([]);
+    expect(searchWords("snacks")).toEqual([]);
+    expect(searchWords("paneer for lunch")).toEqual(["paneer"]);
+  });
+});
