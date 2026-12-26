@@ -39,7 +39,8 @@ These accounts are shared, so you may find someone else's cart or chat. Sign up 
 | G2 Preference memory | Not built | Genie knows the saved profile, not past orders |
 | G3 Live tracking | Done | Status changes are pushed to the page over SSE |
 | Bonus: Hinglish and Hindi | Done | Genie replies in the language you write in, and code recognises a Hindi "yes" such as "haan, kar do" |
-| Bonus: voice, group orders, time or weather suggestions | Not built | |
+| Bonus: time-of-day suggestions | Done | Ask "what should I eat?" and Genie suggests dishes for the current meal in India, from South Indian at breakfast to Street Food in the evening. The start screen follows the time too |
+| Bonus: voice, group orders, weather suggestions | Not built | |
 
 ## Eval results
 
@@ -67,6 +68,8 @@ Answers vary from run to run, so expect a few points either way. A run in betwee
 **One failure and its fix.** For "egg fried rice" with an egg allergy, Genie offered Schezwan Fried Rice from Royal Point 3. The user agreed, and Genie added the same-named dish from Coastal Corner 75. It only remembered its own words, and several restaurants sell that dish. Code now hands the model the exact restaurant and dish ids it last offered. A Hinglish run then showed a gap in that fix: Genie offered the Regular size for ₹184 and added the Combo for ₹277, because the code ignored sizes. It now keeps to the size that was offered.
 
 **One change came after the final run.** Genie sometimes searched for "teekha" (spicy) or "meetha" (sweet) as if it were a dish name. The search now reads such words as a spice level or the Desserts cuisine. We repeated only Hinglish intents 1 and 13 after it, and both passed.
+
+**Time-of-day suggestions also came later, and the evals don't cover them.** Our first version always told the model the time, and at breakfast it searched for "chicken biryani" among South Indian places. Now code tells it the time only when the user asks for a suggestion. A test checks that none of the sample intents count as one, so their instructions are the same as before.
 
 To run it yourself, start the app, then:
 
@@ -190,6 +193,7 @@ Genie is a client of the same MCP tools. It needs `GEMINI_API_KEY`, `GROQ_API_KE
 - **English, Hinglish or Hindi.** Code detects the language and tells the model which to use, because models drift when left to choose.
 - **Fallback.** If one model is over its free limit or down, the next one takes over, also between the steps of one reply. If a model fails in the middle of a sentence, Genie says so and the cart is kept. `GENIE_MODELS` sets the order.
 - **Privacy.** The address and email are never sent to a model.
+- **Suggestions by time of day.** Code works out the current meal in India and which cuisines suit it. The model hears about it only when the user asks for ideas.
 - **Exact offers.** Many restaurants sell a dish with the same name, so Genie is reminded of the ids behind its last offer when the user accepts it.
 
 ## Checks
@@ -235,5 +239,6 @@ Claude Code then wrote most of the code, tests and remaining documentation from 
 | 25 Dec | Genie agent, web app | Wrote the agent, its yes-check and the interface | Rejected the first visual design and chose Material 3 |
 | 25 Dec | Evals and fixes | Wrote the runner and grader, read the conversations, fixed two failures | Reviewed and committed |
 | 26 Dec | Hinglish, Hindi and final evals | Wrote the language handling and Hinglish scripts, found and fixed the wrong-size offer | Reviewed and committed |
+| 26 Dec | Time-of-day suggestions | Wrote the feature and tests, and fixed the biryani mistake found in a trial run | Chose the feature |
 
 Inside the product, Genie uses Gemini 3.5 Flash-Lite, then Gemini 3.1 Flash-Lite, then gpt-oss-120b on Groq.

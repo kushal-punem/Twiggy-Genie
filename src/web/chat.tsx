@@ -5,15 +5,12 @@ import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 
 import { isToolUIPart } from "ai";
 import { pendingConfirmation } from "@/agent/gate";
 import type { GenieMessage } from "@/agent/genie";
+import { mealAt } from "@/domain/mealtime";
 import { chatErrorMessage, type Order } from "./api";
 import { Icon } from "./icon";
 import { Message } from "./message";
 
-const IDEAS = [
-  "Something spicy under ₹300 in 30 minutes",
-  "A light lunch for two",
-  "Kuch teekha mangwa do, 300 ke andar",
-];
+const IDEAS = ["Something spicy under ₹300 in 30 minutes", "Kuch teekha mangwa do, 300 ke andar"];
 
 type Props = {
   chat: UseChatHelpers<GenieMessage>;
@@ -27,6 +24,7 @@ export function Chat({ chat, busy, orders, onSend, onOrderChange }: Props) {
   const { messages, error } = chat;
   const [draft, setDraft] = useState("");
   const end = useRef<HTMLDivElement>(null);
+  const meal = mealAt(new Date()).name;
   const awaitingYes = !busy && pendingConfirmation(messages) !== null;
 
   const currentPreview =
@@ -61,8 +59,8 @@ export function Chat({ chat, busy, orders, onSend, onOrderChange }: Props) {
         <div className="mx-auto grid max-w-3xl gap-4">
           {messages.length === 0 && (
             <div className="grid justify-items-start gap-3 py-8">
-              <h2 className="text-headline">What do you feel like eating?</h2>
-              {IDEAS.map((idea) => (
+              <h2 className="text-headline">What do you feel like for {meal}?</h2>
+              {[`Suggest something for ${meal}`, ...IDEAS].map((idea) => (
                 <button
                   key={idea}
                   className="button-tonal py-2 text-left whitespace-normal"

@@ -14,11 +14,13 @@ import type { Db } from "../db/client";
 import { chatMessages } from "../db/schema";
 import { getProfile } from "../domain/accounts";
 import { viewCart } from "../domain/cart";
+import { mealAt } from "../domain/mealtime";
 import { approvedConfirmation, pendingConfirmation, textOf } from "./gate";
 import { configuredModels, type Model, withFallback } from "./model";
 import { replyLanguage } from "./language";
 import { lastOffers } from "./offers";
 import { systemPrompt } from "./prompt";
+import { asksForSuggestion } from "./suggestion";
 import { genieTools } from "./tools";
 
 export const chatInput = z.strictObject({ message: z.string().trim().min(1).max(1000) });
@@ -79,7 +81,13 @@ function trimHistory(history: GenieMessage[]) {
  * One turn of the chat. History comes from the database, never from the browser, because the
  * gate relies on it to know what the user was really shown.
  */
-export async function chat(db: Db, userId: string, text: string, models?: Model[]) {
+export async function chat(
+  db: Db,
+  userId: string,
+  text: string,
+  models?: Model[],
+  now = new Date(),
+) {
   const started = performance.now();
   const [history, profile, cart] = await Promise.all([
     loadChat(db, userId, MODEL_HISTORY),
@@ -109,6 +117,7 @@ export async function chat(db: Db, userId: string, text: string, models?: Model[
       awaitingYes: pendingConfirmation(history) !== null,
       offers: lastOffers(history),
       language: replyLanguage(messages.filter(({ role }) => role === "user").map(textOf)),
+      meal: approvedId === null && asksForSuggestion(text) ? mealAt(now) : null,
     }),
     messages: await convertToModelMessages(messages, { tools, ignoreIncompleteToolCalls: true }),
     tools,

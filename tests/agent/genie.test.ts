@@ -120,6 +120,23 @@ describe("the turn gate against a rogue model", () => {
   });
 });
 
+describe("the time of day", () => {
+  const morning = new Date("2026-12-26T03:00:00Z");
+  const promptFor = async (text: string) => {
+    const model = scripted("Dosa?");
+    await (await chat(db, await newUser(db), text, [model], morning)).text();
+    return JSON.stringify(model.doStreamCalls[0].prompt);
+  };
+
+  it("reaches the model as a meal, in India time, when the user wants a suggestion", async () => {
+    expect(await promptFor("what should I eat?")).toContain("the time for breakfast");
+  });
+
+  it("stays out of every other request", async () => {
+    expect(await promptFor("chicken biryani")).not.toContain("breakfast");
+  });
+});
+
 describe("a turn", () => {
   it("never sends the model an address, email, user id or confirmation id", async () => {
     const user = await newUser(db);

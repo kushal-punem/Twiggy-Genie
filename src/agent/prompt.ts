@@ -1,5 +1,6 @@
 import type { getProfile } from "../domain/accounts";
 import type { viewCart } from "../domain/cart";
+import type { mealAt } from "../domain/mealtime";
 import { formatRupees } from "../domain/money";
 import type { Language } from "./language";
 import type { lastOffers } from "./offers";
@@ -11,6 +12,8 @@ type Situation = {
   awaitingYes: boolean;
   offers: ReturnType<typeof lastOffers>;
   language: Language;
+  /** Set only when the user asked for a suggestion. */
+  meal: ReturnType<typeof mealAt> | null;
 };
 
 const RULES = `You are Genie, the ordering assistant of Twiggy, a food delivery app in India. You find food with your tools, fill the cart and preview the order. Be warm and brief: 1 to 4 short sentences, or a short list. Plain text, no tables.
@@ -63,6 +66,7 @@ export function systemPrompt({
   awaitingYes,
   offers,
   language,
+  meal,
 }: Situation) {
   const lines = [
     `City: ${profile.city}. Diet: ${profile.diet}. Allergies: ${profile.allergens.join(", ") || "none"}. Food budget: ${profile.budget === null ? "not set" : `₹${profile.budget} per order`}.`,
@@ -88,6 +92,12 @@ export function systemPrompt({
     });
     lines.push(
       `Your last reply offered, in this order: ${list.join(" ")} If they accept an offer, add exactly that dish from exactly that restaurant, using these ids.`,
+    );
+  }
+  if (meal) {
+    const [first, second] = meal.cuisines;
+    lines.push(
+      `The user wants a suggestion, and it is the time for ${meal.name}. If they named a food, a taste or another meal, search for that instead. Otherwise ask nothing first: search cuisine "${first}", or "${second}" if that finds nothing. Offer 2 or 3 of the dishes found, each with its restaurant and price, mention the time of day, and let them choose. Don't add one to the cart before they agree.`,
     );
   }
   // Last, because tool results are in English and pull the reply that way.
